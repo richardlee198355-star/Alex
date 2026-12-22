@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云盾审核详情 · 新增风险明细 · 原型</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;background:#f0f2f5;color:#1f2329;font-size:13px}
+.topbar{background:#1f4e79;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.topbar h1{font-size:16px;font-weight:600}
+.topbar .ver{font-size:12px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:10px}
+.tabs{background:#fff;border-bottom:1px solid #e0e4ea;padding:0 20px;display:flex;gap:2px}
+.tab{padding:11px 18px;cursor:pointer;font-size:13px;color:#5a6472;border-bottom:2px solid transparent;user-select:none}
+.tab.active{color:#1f4e79;font-weight:600;border-bottom-color:#1f4e79}
+.panel{display:none;padding:16px 20px}
+.panel.active{display:block}
+.card{background:#fff;border-radius:6px;border:1px solid #e6e9ef;padding:14px 16px;margin-bottom:14px}
+.card h3{font-size:13px;font-weight:600;color:#1f4e79;margin-bottom:10px;padding-left:8px;border-left:3px solid #1f4e79}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1f4e79;color:#fff;font-weight:500;text-align:left;padding:8px 10px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #eef0f4;vertical-align:top}
+tbody tr:hover{background:#f7f9fc}
+.tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;line-height:1.5;white-space:nowrap;margin-right:4px}
+.t-red{background:#fff1f0;color:#cf1322;border:1px solid #ffccc7}
+.t-orange{background:#fff7e6;color:#d46b08;border:1px solid #ffe7ba}
+.t-blue{background:#e6f4ff;color:#0958d9;border:1px solid #bae0ff}
+.t-green{background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f}
+.t-purple{background:#f9f0ff;color:#722ed1;border:1px solid #efdbff}
+.t-none{background:#f5f5f5;color:#8c8c8c;border:1px solid #e0e0e0}
+.red{color:#ff4d4f}
+.mono{font-family:"Courier New",monospace;font-size:11.5px}
+.kv{width:100%;font-size:12px}
+.kv tr td:first-child{color:#5a6472;width:130px;white-space:nowrap}
+.kv tr td{padding:6px 0;border-bottom:1px dashed #eef0f4}
+.kv tr:last-child td{border-bottom:none}
+.note{background:#f7f9fc;border-left:3px solid #1f4e79;padding:9px 12px;font-size:12px;color:#5a6472;line-height:1.8;border-radius:0 4px 4px 0}
+.hint{font-size:11.5px;color:#8c8c8c;margin-top:6px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div class="topbar"><h1>云盾审核详情</h1><span class="ver">代理佣金审核 · 原型 v1.1</span></div>
+
+<div class="tabs">
+  <div class="tab active" data-p="p1">改造前 · 汇总明细</div>
+  <div class="tab" data-p="p2">改造后 · 新增「风险明细」列</div>
+</div>
+
+<!-- 改造前 -->
+<div class="panel active" id="p1">
+  <div class="card">
+    <h3>云盾审核详情 · 汇总明细（改造前）</h3>
+    <table>
+      <thead>
+        <tr><th>下级成员</th><th>净盈利</th><th>风控类别</th><th>主场馆</th><th>是否扣款</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">keke1456</td><td class="mono">12.4</td><td><span class="tag t-red">成员风控</span></td><td>棋牌 · 场馆 A</td><td class="center">是</td></tr>
+        <tr><td class="mono">sunny2026</td><td class="mono">8.7</td><td><span class="tag t-red">成员风控</span></td><td>体育 · 场馆 B</td><td class="center">否</td></tr>
+        <tr><td class="mono">ssp006aa</td><td class="mono">5.1</td><td><span class="tag t-red">成员风控</span></td><td>彩票 · 场馆 C</td><td class="center">是</td></tr>
+        <tr><td class="mono">lucky888</td><td class="mono">3.8</td><td><span class="tag t-orange">成员禁用</span></td><td>体育 · 场馆 A</td><td class="center">否</td></tr>
+        <tr><td class="mono">qq778899</td><td class="mono">2.2</td><td><span class="tag t-purple">成员转代</span></td><td>棋牌 · 场馆 B</td><td class="center">否</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      问题：只能看到风险类别这一层，看不到具体做了什么动作、谁审的、什么时候 —— 代理申诉时无法自证，也无法统计各类风险的实际处理情况。
+    </div>
+  </div>
+</div>
+
+<!-- 改造后 -->
+<div class="panel" id="p2">
+  <div class="card">
+    <h3>云盾审核详情 · 汇总明细（改造后 · 新增「风险明细」列）</h3>
+    <table>
+      <thead>
+        <tr><th>下级成员</th><th>净盈利</th><th>风控类别</th><th>风险明细</th><th>主场馆</th><th>是否扣款</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">keke1456</td><td class="mono">12.4</td>
+          <td><span class="tag t-red">成员风控</span></td>
+          <td class="mono center">2026-12-02 15:20:33　提款人工审核拒绝　审核人：robinhan<br>2026-12-04 19:34:56　输赢调整扣款　审核人：linzq</td>
+          <td>棋牌 · 场馆 A</td><td class="center">是</td>
+        </tr>
+        <tr>
+          <td class="mono">sunny2026</td><td class="mono">8.7</td>
+          <td><span class="tag t-red">成员风控</span></td>
+          <td class="mono center">2026-12-08 11:05:12　提款人工审核拒绝　审核人：linzq</td>
+          <td>体育 · 场馆 B</td><td class="center">否</td>
+        </tr>
+        <tr>
+          <td class="mono">ssp006aa</td><td class="mono">5.1</td>
+          <td><span class="tag t-red">成员风控</span></td>
+          <td class="mono center">2026-12-11 20:41:07　提款人工审核拒绝　审核人：robinhan<br>2026-12-15 09:12:40　输赢调整扣款　审核人：robinhan</td>
+          <td>彩票 · 场馆 C</td><td class="center">是</td>
+        </tr>
+        <tr>
+          <td class="mono">lucky888</td><td class="mono">3.8</td>
+          <td><span class="tag t-orange">成员禁用</span></td>
+          <td class="mono center">2026-11-26 13:47:41　账号禁用　审核人：robinhan</td>
+          <td>体育 · 场馆 A</td><td class="center">否</td>
+        </tr>
+        <tr>
+          <td class="mono">qq778899</td><td class="mono">2.2</td>
+          <td><span class="tag t-purple">成员转代</span></td>
+          <td class="mono center">2026-12-01 10:22:08　成员转代　审核人：system</td>
+          <td>棋牌 · 场馆 B</td><td class="center">否</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>字段与取数口径</h3>
+    <table class="kv">
+      <tr><td>位置</td><td>汇总明细表中，置于「风控类别」列之后</td></tr>
+      <tr><td>行口径</td><td>一行对应一个下级成员；净盈利需 &gt; 0 且主场馆非空</td></tr>
+      <tr><td>字段格式</td><td>时间 + 动作 + 审核人，居中展示，不画虚线分隔</td></tr>
+      <tr><td>取数口径</td><td>同类风险当月发生多次动作时，只取最后一次</td></tr>
+      <tr><td>多类别叠加</td><td>成员命中多个类别时，各分类别输出其当月最后一次动作；类内动作紧凑换行，类间标准换行</td></tr>
+      <tr><td>风险类别定义</td><td>成员风控 = 提款被人工拒绝且被输赢调整扣款（拒绝在前、扣款在后）；成员禁用 = 账号被禁用；成员转代 = 下级成员转移至其他代理</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+    document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active');});
+    t.classList.add('active');
+    document.getElementById(t.dataset.p).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
