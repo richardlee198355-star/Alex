@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风控策略原型作品集</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;background:#f0f2f5;color:#1f2329;font-size:14px;line-height:1.65}
+.wrap{max-width:900px;margin:0 auto;padding:40px 24px 64px}
+.top{background:#1f4e79;color:#fff;border-radius:8px;padding:30px 34px;margin-bottom:22px}
+.top h1{font-size:22px;font-weight:600;margin-bottom:8px}
+.top p{font-size:13px;opacity:.88}
+.card{background:#fff;border:1px solid #e6e9ef;border-radius:8px;padding:20px 26px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:600;color:#1f4e79;padding-left:10px;border-left:3px solid #1f4e79;margin-bottom:6px}
+.card .sub{font-size:12px;color:#8c8c8c;margin:0 0 12px 13px}
+ul{list-style:none}
+li{padding:10px 0;border-bottom:1px solid #f0f2f5;display:flex;align-items:flex-start;gap:11px}
+li:last-child{border-bottom:none}
+li a{color:#1f2329;text-decoration:none;font-size:13.5px}
+li a:hover{color:#1f4e79;text-decoration:underline}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;background:#eaf1f8;color:#1f4e79;border-radius:4px;font-size:11px;flex:0 0 auto;margin-top:2px}
+.dep{font-size:11.5px;color:#8c8c8c;display:block;margin-top:2px}
+.foot{text-align:center;color:#8c8c8c;font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>风控策略原型作品集</h1>
+    <p>按「发现 → 定人 → 看商户 → 算账 → 调参 → 归档」的落地顺序展示 · 点击标题打开交互原型</p>
+  </div>
+
+  <div class="card">
+    <h2>一、赔率风控六模型（按落地依赖顺序）</h2>
+    <p class="sub">先做能独立出结果、见效快、又是别人前提的；标 ← 者表示依赖前一个模型的产出</p>
+    <ul>
+      <li><span class="num">01</span><div><a href="model1.html">赔率异常追溯 · 发现</a><span class="dep">产出异常事件表，是后续模型的共同前置</span></div></li>
+      <li><span class="num">02</span><div><a href="model6.html">策略复盘与损益率调优 · 算账</a><span class="dep">只依赖注单与赔付数据，可独立跑，见效最快</span></div></li>
+      <li><span class="num">03</span><div><a href="model2.html">智能阈值调优 · 调参</a><span class="dep">← 依赖前两者累积的命中与质检样本</span></div></li>
+      <li><span class="num">04</span><div><a href="model3.html">反割菜与异常注单识别 · 定人</a><span class="dep">← 依赖模型一的赔率时间戳与账户基础表</span></div></li>
+      <li><span class="num">05</span><div><a href="model4.html">商户风险评级 · 看商户</a><span class="dep">← 依赖模型三的账户风险画像，且需客群数据积累</span></div></li>
+      <li><span class="num">06</span><div><a href="model5.html">赛事事件特征沉淀 · 归档</a><span class="dep">不依赖其他模型，靠逐件积累，可并行推进</span></div></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>二、提款审核改造</h2>
+    <ul>
+      <li><span class="num">07</span><a href="k1.html">B 系 · 新增「是否扣款」改造前后</a></li>
+      <li><span class="num">08</span><a href="k2.html">Y 系 · 新增「是否扣款」改造前后</a></li>
+      <li><span class="num">09</span><a href="k3.html">提款审核列表 · 上笔存款信息风险提示</a></li>
+      <li><span class="num">10</span><a href="k4.html">提款审核列表 · 新增「是否通过 KYC 认证」列</a></li>
+      <li><span class="num">11</span><a href="k5.html">上笔存款金额 · 补充存款时间与方式（Y 系 / B 系）</a></li>
+      <li><span class="num">12</span><a href="k6.html">Y 系拒绝原因新增「会员要求取消」</a></li>
+      <li><span class="num">13</span><a href="k7.html">查看日志「结果」字段文案改造</a></li>
+      <li><span class="num">14</span><a href="k8.html">修改领取人 · 改造前后</a></li>
+      <li><span class="num">15</span><a href="k9.html">B 系 · 新增「警告后通过 / 警告后拒绝」改造对比</a></li>
+      <li><span class="num">16</span><a href="k10.html">Y 系 · 新增「警告后通过 / 警告后拒绝」改造对比</a></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>三、代理佣金计算</h2>
+    <ul>
+      <li><span class="num">17</span><a href="model7.html">云盾审核详情 · 新增「风控明细」列</a></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>四、策略数据分析</h2>
+    <ul>
+      <li><span class="num">18</span><a href="model8.html">Y 系 · 新增「警告后通过 / 警告后拒绝」改造对比</a></li>
+      <li><span class="num">19</span><a href="model9.html">B 系 · 新增「警告后通过 / 警告后拒绝」改造对比</a></li>
+    </ul>
+  </div>
+
+  <div class="foot">注：原型中的示例数据为虚构，仅用于展示交互逻辑与页面结构</div>
+</div>
+</body>
+</html>
