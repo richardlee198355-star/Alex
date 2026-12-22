@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赔率异常追溯工作台 · 原型</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;background:#f0f2f5;color:#1f2329;font-size:13px}
+.topbar{background:#1f4e79;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.topbar h1{font-size:16px;font-weight:600}
+.topbar .ver{font-size:12px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:10px}
+.tabs{background:#fff;border-bottom:1px solid #e0e4ea;padding:0 20px;display:flex;gap:2px}
+.tab{padding:11px 18px;cursor:pointer;font-size:13px;color:#5a6472;border-bottom:2px solid transparent;user-select:none}
+.tab:hover{color:#1f4e79}
+.tab.active{color:#1f4e79;font-weight:600;border-bottom-color:#1f4e79}
+.panel{display:none;padding:16px 20px}
+.panel.active{display:block}
+.card{background:#fff;border-radius:6px;border:1px solid #e6e9ef;padding:14px 16px;margin-bottom:14px}
+.card h3{font-size:13px;font-weight:600;color:#1f4e79;margin-bottom:10px;padding-left:8px;border-left:3px solid #1f4e79}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters .item{display:flex;align-items:center;gap:5px}
+.filters label{color:#5a6472;font-size:12px}
+select,input{border:1px solid #d0d5dd;border-radius:4px;padding:5px 8px;font-size:12px;background:#fff;color:#1f2329;font-family:inherit}
+select:focus,input:focus{outline:none;border-color:#1f4e79}
+.btn{border:none;border-radius:4px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn-primary{background:#1f4e79;color:#fff}
+.btn-primary:hover{background:#173a5c}
+.btn-plain{background:#fff;border:1px solid #d0d5dd;color:#1f2329}
+.btn-plain:hover{border-color:#1f4e79;color:#1f4e79}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1f4e79;color:#fff;font-weight:500;text-align:left;padding:8px 10px;white-space:nowrap;font-size:12px}
+td{padding:8px 10px;border-bottom:1px solid #eef0f4;vertical-align:middle}
+tbody tr:hover{background:#f7f9fc}
+tbody tr.sel{background:#eaf1f8}
+.tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;line-height:1.5;white-space:nowrap}
+.t-insider{background:#fff1f0;color:#cf1322;border:1px solid #ffccc7}
+.t-source{background:#fff7e6;color:#d46b08;border:1px solid #ffe7ba}
+.t-rival{background:#f9f0ff;color:#722ed1;border:1px solid #efdbff}
+.t-none{background:#f5f5f5;color:#8c8c8c;border:1px solid #e0e0e0}
+.red{color:#ff4d4f}
+.mono{font-family:"Courier New",monospace;font-size:11.5px}
+.split{display:flex;gap:14px;align-items:flex-start}
+.split .left{flex:1.35;min-width:0}
+.split .right{flex:1;min-width:0}
+.kv{width:100%;font-size:12px}
+.kv tr td:first-child{color:#5a6472;width:112px;white-space:nowrap}
+.kv tr td{padding:6px 0;border-bottom:1px dashed #eef0f4}
+.kv tr:last-child td{border-bottom:none}
+.bar-wrap{height:7px;background:#eef0f4;border-radius:4px;overflow:hidden;min-width:80px}
+.bar{height:100%;border-radius:4px}
+.bar-over{background:#ff4d4f}
+.bar-ok{background:#52c41a}
+.note{background:#f7f9fc;border-left:3px solid #1f4e79;padding:9px 12px;font-size:12px;color:#5a6472;line-height:1.7;border-radius:0 4px 4px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:#5a6472;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.hint{font-size:11.5px;color:#8c8c8c;margin-top:6px}
+.chart{width:100%;height:auto;display:block}
+.todo{background:#fffbe6;border:1px solid #ffe58f;color:#874d00;padding:8px 12px;border-radius:4px;font-size:12px;margin-bottom:12px}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#5a6472}
+.pager span.pg{border:1px solid #d0d5dd;border-radius:4px;padding:3px 9px;cursor:pointer;background:#fff}
+.pager span.pg.on{background:#1f4e79;color:#fff;border-color:#1f4e79}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>赔率异常追溯工作台</h1>
+  <span class="ver">模型一 · 原型 v1.0</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-p="p1">异常事件列表</div>
+  <div class="tab" data-p="p2">事件详情与归因</div>
+  <div class="tab" data-p="p3">账户清单</div>
+  <div class="tab" data-p="p4">参数配置</div>
+</div>
+
+<!-- ========== P1 ========== -->
+<div class="panel active" id="p1">
+  <div class="card">
+    <div class="filters">
+      <div class="item"><label>联赛</label>
+        <select><option>全部</option><option>英超</option><option>西甲</option><option>意甲</option><option>东南亚联赛</option></select></div>
+      <div class="item"><label>盘口类型</label>
+        <select><option>全部</option><option>让球</option><option>大小球</option><option>角球</option><option>球员数据</option></select></div>
+      <div class="item"><label>归因结论</label>
+        <select><option>全部</option><option>内幕出货</option><option>数据商源头开错</option><option>友商联手压水</option><option>未归因</option></select></div>
+      <div class="item"><label>时间范围</label>
+        <input type="text" value="2026-12-15 00:00 — 2026-12-15 23:59" style="width:210px"></div>
+      <button class="btn btn-primary">查询</button>
+      <button class="btn btn-plain">重置</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>赔率异常事件（按触发时间倒序）</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34px">#</th><th>场次</th><th>联赛</th><th>盘口类型</th>
+          <th>首次触发</th><th>持续时长</th><th>涉及站点</th><th>偏离幅度</th><th>归因结论</th><th style="width:64px">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="sel">
+          <td>1</td><td>曼城 vs 阿森纳</td><td>英超</td><td>让球</td>
+          <td class="mono">2026-12-15 21:04:11</td><td>18 秒</td><td>Y 站点、B 站点</td>
+          <td><span class="red">+4.2 分</span></td>
+          <td><span class="tag t-insider">内幕出货</span></td><td><a href="javascript:;" style="color:#1f4e79">详情</a></td>
+        </tr>
+        <tr>
+          <td>2</td><td>湖人 vs 凯尔特人</td><td>NBA</td><td>大小球</td>
+          <td class="mono">2026-12-15 20:47:03</td><td>6 秒</td><td>Y 站点（12 家）</td>
+          <td><span class="red">+7.8 分</span></td>
+          <td><span class="tag t-source">数据商源头开错</span></td><td><a href="javascript:;" style="color:#1f4e79">详情</a></td>
+        </tr>
+        <tr>
+          <td>3</td><td>皇马 vs 塞维利亚</td><td>西甲</td><td>让球</td>
+          <td class="mono">2026-12-15 19:22:38</td><td>11 秒</td><td>B 站点（3 家）</td>
+          <td>+2.9 分</td>
+          <td><span class="tag t-rival">友商联手压水</span></td><td><a href="javascript:;" style="color:#1f4e79">详情</a></td>
+        </tr>
+        <tr>
+          <td>4</td><td>横滨水手 vs 川崎前锋</td><td>日职联</td><td>角球</td>
+          <td class="mono">2026-12-15 18:05:52</td><td>34 秒</td><td>包网（1 家）</td>
+          <td>+1.6 分</td>
+          <td><span class="tag t-none">未归因</span></td><td><a href="javascript:;" style="color:#1f4e79">详情</a></td>
+        </tr>
+        <tr>
+          <td>5</td><td>拜仁 vs 多特</td><td>德甲</td><td>球员数据</td>
+          <td class="mono">2026-12-15 17:41:26</td><td>9 秒</td><td>Y 站点（2 家）</td>
+          <td>+3.3 分</td>
+          <td><span class="tag t-insider">内幕出货</span></td><td><a href="javascript:;" style="color:#1f4e79">详情</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pager"><span>共 5 条</span><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">›</span></div>
+  </div>
+</div>
+
+<!-- ========== P2 ========== -->
+<div class="panel" id="p2">
+  <div class="card">
+    <div class="filters" style="justify-content:space-between">
+      <div style="font-size:13px">
+        <b>曼城 vs 阿森纳</b>　英超 · 让球　　触发时间 <span class="mono">2026-12-15 21:04:11</span>　持续 18 秒
+        <span class="tag t-insider" style="margin-left:8px">内幕出货</span>
+      </div>
+      <button class="btn btn-plain">返回列表</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="left">
+      <div class="card">
+        <h3>赔率走势对比</h3>
+        <svg class="chart" viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="620" height="260" fill="#fbfcfe"/>
+          <!-- grid -->
+          <g stroke="#eef0f4" stroke-width="1">
+            <line x1="48" y1="30" x2="600" y2="30"/><line x1="48" y1="80" x2="600" y2="80"/>
+            <line x1="48" y1="130" x2="600" y2="130"/><line x1="48" y1="180" x2="600" y2="180"/>
+            <line x1="48" y1="230" x2="600" y2="230"/>
+          </g>
+          <g stroke="#d0d5dd" stroke-width="1">
+            <line x1="48" y1="20" x2="48" y2="230"/><line x1="48" y1="230" x2="600" y2="230"/>
+          </g>
+          <g fill="#8c8c8c" font-size="10" font-family="Arial">
+            <text x="10" y="33">2.10</text><text x="10" y="83">2.05</text>
+            <text x="10" y="133">2.00</text><text x="10" y="183">1.95</text><text x="10" y="233">1.90</text>
+            <text x="48" y="248">21:03:50</text><text x="250" y="248">21:04:00</text>
+            <text x="450" y="248">21:04:10</text><text x="570" y="248">21:04:20</text>
+          </g>
+          <!-- event trigger marker -->
+          <line x1="452" y1="20" x2="452" y2="230" stroke="#ff4d4f" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="457" y="34" fill="#ff4d4f" font-size="10" font-family="Arial">事件触发</text>
+          <!-- market average baseline -->
+          <polyline points="48,150 120,150 200,151 280,150 360,149 452,150 520,150 600,150"
+                    fill="none" stroke="#52c41a" stroke-width="2"/>
+          <!-- platform B (anomalous) -->
+          <polyline points="48,148 120,146 200,128 280,96 360,72 452,36 520,44 600,52"
+                    fill="none" stroke="#ff4d4f" stroke-width="2"/>
+          <circle cx="452" cy="36" r="4" fill="#ff4d4f"/>
+          <!-- platform F (anomalous) -->
+          <polyline points="48,152 120,151 200,140 280,118 360,104 452,74 520,86 600,98"
+                    fill="none" stroke="#fa8c16" stroke-width="2"/>
+          <!-- platform A (normal) -->
+          <polyline points="48,150 120,150 200,150 280,150 360,150 452,150 520,150 600,150"
+                    fill="none" stroke="#8c8c8c" stroke-width="1.4" stroke-dasharray="3 3"/>
+        </svg>
+        <div class="legend">
+          <span><i style="background:#52c41a"></i>市场均价（基准）</span>
+          <span><i style="background:#ff4d4f"></i>Y 站点（异常）</span>
+          <span><i style="background:#fa8c16"></i>B 站点（异常）</span>
+          <span><i style="background:#8c8c8c"></i>包网（正常，示例）</span>
+        </div>
+        <div class="hint">纵轴为赔率值；红色虚线为异常事件首次触发时刻。只按站点维度展示，不体现具体平台。Y 站点在触发点前已开始持续高于基准，触发起 18 秒后回落。</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h3>归因判据</h3>
+        <table class="kv">
+          <tr><td>判据一 · 资金</td><td>异动方向存在大额资金先行流入<br><span class="hint">领先赔率变动 <b>26 秒</b>，窗口累计 <b>¥482,000</b></span></td></tr>
+          <tr><td>判据二 · 范围</td><td>偏离集中在少数站点<br><span class="hint">Y 站点 12 家中仅 <b>2 家</b>偏离（17%）</span></td></tr>
+          <tr><td>归因结论</td><td><span class="tag t-insider">内幕出货</span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>指标实测与阈值</h3>
+        <table>
+          <thead><tr><th>指标</th><th style="width:120px">实测 / 阈值</th><th style="width:100px">状态</th></tr></thead>
+          <tbody>
+            <tr><td>偏离幅度</td><td class="mono">+4.2 分 / 3.0 分</td>
+              <td><div class="bar-wrap"><div class="bar bar-over" style="width:100%"></div></div></td></tr>
+            <tr><td>偏高频次</td><td class="mono">7 次 / 5 次</td>
+              <td><div class="bar-wrap"><div class="bar bar-over" style="width:100%"></div></div></td></tr>
+            <tr><td>最高价频次</td><td class="mono">4 次 / 5 次</td>
+              <td><div class="bar-wrap"><div class="bar bar-ok" style="width:80%"></div></div></td></tr>
+            <tr><td>偏离持续时长</td><td class="mono">18 秒 / 10 秒</td>
+              <td><div class="bar-wrap"><div class="bar bar-over" style="width:100%"></div></div></td></tr>
+          </tbody>
+        </table>
+        <div class="hint">状态条满格（红）表示已越线；绿色表示未越线。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      <b>判定说明（示例）：</b>该事件在 21:04:11 触发，Y 站点的让球赔率在触发前 26 秒起持续高于市场均价，且期间该方向上出现大额资金集中下注，资金领先赔率变动，符合「内幕出货」的资金判据；偏离仅在 Y 站点 12 家中的 2 家出现，未形成同类站点同源偏离，排除源头开错。持续 18 秒后赔率回落至阈值内，判断为一次已结束的异动。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>工单</h3>
+    <table class="kv">
+      <tr><td>工单编号</td><td class="mono">ODD-20261215-0001</td></tr>
+      <tr><td>接收方</td><td>风控系统组（主送）；系统组主管（抄送）</td></tr>
+      <tr><td>优先级</td><td><span class="tag t-insider">加急</span>（归因结论为内幕出货，涉及资金出货，时效敏感）</td></tr>
+      <tr><td>处理时限</td><td class="mono">30 分钟</td></tr>
+      <tr><td>建议动作</td><td>核查该场次 Y 站点下的资金流出情况，确认是否需暂停相关盘口；同步核查关联账户</td></tr>
+      <tr><td>状态</td><td><span class="tag t-none">待处理</span></td></tr>
+    </table>
+    <div class="hint">异常事件完成归因后自动生成工单，同一事件只生成一张；处理结论需回写至异常事件表，作为处理闭环记录。</div>
+  </div>
+</div>
+
+<!-- ========== P3 ========== -->
+<div class="panel" id="p3">
+  <div class="card">
+    <div class="filters" style="justify-content:space-between">
+      <div style="font-size:13px">事件 #1 · <b>曼城 vs 阿森纳</b> · 让球 · <span class="tag t-insider">内幕出货</span> 关联的嫌疑账户</div>
+      <button class="btn btn-plain">导出</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>嫌疑账户清单</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34px">#</th><th>账户</th><th>下注金额合计</th><th>笔数</th>
+          <th>平均下注赔率</th><th>与异动的时间差</th><th>关联特征命中</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td><td class="mono">mike1988</td><td class="mono red">¥186,000</td><td>5</td>
+          <td class="mono">2.09</td><td class="mono">−26 秒</td>
+          <td>同设备 ×2、同 IP 段 ×1</td>
+        </tr>
+        <tr>
+          <td>2</td><td class="mono">tony_z</td><td class="mono red">¥142,000</td><td>3</td>
+          <td class="mono">2.08</td><td class="mono">−24 秒</td>
+          <td>与 mike1988 同设备</td>
+        </tr>
+        <tr>
+          <td>3</td><td class="mono">win_bet9</td><td class="mono">¥98,000</td><td>4</td>
+          <td class="mono">2.07</td><td class="mono">−21 秒</td>
+          <td>同银行卡 ×1</td>
+        </tr>
+        <tr>
+          <td>4</td><td class="mono">sunny2026</td><td class="mono">¥56,000</td><td>2</td>
+          <td class="mono">2.06</td><td class="mono">−15 秒</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="hint">「与异动的时间差」为负表示下注时间早于赔率偏离出现时间。关联特征仅作只读展示，具体判定与处置交由反割菜与异常注单识别模型处理。</div>
+  </div>
+</div>
+
+<!-- ========== P4 ========== -->
+<div class="panel" id="p4">
+  <div class="todo">
+    以下参数为原型占位值，标注「待核」的单元格需要业务方给出实际口径后方可上线。
+  </div>
+
+  <div class="card">
+    <h3>分层参数配置（盘口类型 × 联赛层级）</h3>
+    <table>
+      <thead>
+        <tr><th style="width:150px">参数</th><th>主流联赛 · 让球</th><th>主流联赛 · 大小球</th><th>冷门联赛 · 让球</th><th>冷门联赛 · 角球</th><th style="width:72px">操作</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>采样粒度</td><td class="mono">1 秒</td><td class="mono">1 秒</td><td class="mono">5 秒</td><td class="mono">5 秒</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>偏离幅度阈值</td><td class="mono">3.0 分</td><td class="mono">3.5 分</td><td class="mono">2.5 分</td><td class="mono">2.0 分</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>偏高频次阈值</td><td class="mono">5 次</td><td class="mono">5 次</td><td class="mono">4 次</td><td class="mono">4 次</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>最高价频次阈值</td><td class="mono">5 次</td><td class="mono">6 次</td><td class="mono">3 次</td><td class="mono">3 次</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>偏离持续时长阈值</td><td class="mono">10 秒</td><td class="mono">10 秒</td><td class="mono">20 秒</td><td class="mono">20 秒</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>大额资金阈值</td><td class="mono">¥300,000</td><td class="mono">¥300,000</td><td class="mono">¥100,000</td><td class="mono">¥50,000</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>先行流入领先时长</td><td class="mono">15 秒</td><td class="mono">15 秒</td><td class="mono">30 秒</td><td class="mono">30 秒</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>同源偏离家数占比</td><td class="mono">60%</td><td class="mono">60%</td><td class="mono">60%</td><td class="mono">60%</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>统计时间窗</td><td class="mono">3 分钟</td><td class="mono">3 分钟</td><td class="mono">5 分钟</td><td class="mono">5 分钟</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+        <tr><td>数据商权重</td><td colspan="4" style="color:#8c8c8c">Sportradar 1.0 / Genius 0.9 / Betgenius 0.8（按数据商分档）</td><td><a href="javascript:;" style="color:#1f4e79">编辑</a></td></tr>
+      </tbody>
+    </table>
+    <div class="hint">阈值初始建议取该层历史数据的 99 分位，上线后由「智能阈值调优模型」的输出更新；修改仅限策略调优人员，且全部留审计记录。</div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+    document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active');});
+    t.classList.add('active');
+    document.getElementById(t.dataset.p).classList.add('active');
+  });
+});
+document.querySelectorAll('#p1 .pager .pg').forEach(function(p){
+  p.addEventListener('click', function(){
+    document.querySelectorAll('#p1 .pager .pg').forEach(function(x){x.classList.remove('on');});
+    p.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>

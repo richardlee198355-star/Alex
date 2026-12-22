@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阈值调优工作台 · 原型</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;background:#f0f2f5;color:#1f2329;font-size:13px}
+.topbar{background:#1f4e79;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.topbar h1{font-size:16px;font-weight:600}
+.topbar .ver{font-size:12px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:10px}
+.tabs{background:#fff;border-bottom:1px solid #e0e4ea;padding:0 20px;display:flex;gap:2px}
+.tab{padding:11px 18px;cursor:pointer;font-size:13px;color:#5a6472;border-bottom:2px solid transparent;user-select:none}
+.tab:hover{color:#1f4e79}
+.tab.active{color:#1f4e79;font-weight:600;border-bottom-color:#1f4e79}
+.panel{display:none;padding:16px 20px}
+.panel.active{display:block}
+.card{background:#fff;border-radius:6px;border:1px solid #e6e9ef;padding:14px 16px;margin-bottom:14px}
+.card h3{font-size:13px;font-weight:600;color:#1f4e79;margin-bottom:10px;padding-left:8px;border-left:3px solid #1f4e79}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters .item{display:flex;align-items:center;gap:5px}
+.filters label{color:#5a6472;font-size:12px}
+select,input{border:1px solid #d0d5dd;border-radius:4px;padding:5px 8px;font-size:12px;background:#fff;color:#1f2329;font-family:inherit}
+.btn{border:none;border-radius:4px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn-primary{background:#1f4e79;color:#fff}
+.btn-plain{background:#fff;border:1px solid #d0d5dd;color:#1f2329}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1f4e79;color:#fff;font-weight:500;text-align:left;padding:8px 10px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #eef0f4}
+tbody tr:hover{background:#f7f9fc}
+.tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;line-height:1.5;white-space:nowrap}
+.t-red{background:#fff1f0;color:#cf1322;border:1px solid #ffccc7}
+.t-orange{background:#fff7e6;color:#d46b08;border:1px solid #ffe7ba}
+.t-blue{background:#e6f4ff;color:#0958d9;border:1px solid #bae0ff}
+.t-green{background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f}
+.t-none{background:#f5f5f5;color:#8c8c8c;border:1px solid #e0e0e0}
+.red{color:#ff4d4f}
+.mono{font-family:"Courier New",monospace;font-size:11.5px}
+.split{display:flex;gap:14px;align-items:flex-start}
+.split .left{flex:1.35;min-width:0}
+.split .right{flex:1;min-width:0}
+.kv{width:100%;font-size:12px}
+.kv tr td:first-child{color:#5a6472;width:118px;white-space:nowrap}
+.kv tr td{padding:6px 0;border-bottom:1px dashed #eef0f4}
+.kv tr:last-child td{border-bottom:none}
+.note{background:#f7f9fc;border-left:3px solid #1f4e79;padding:9px 12px;font-size:12px;color:#5a6472;line-height:1.7}
+.hint{font-size:11.5px;color:#8c8c8c;margin-top:6px}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:#5a6472;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.todo{background:#fffbe6;border:1px solid #ffe58f;color:#874d00;padding:8px 12px;border-radius:4px;font-size:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="topbar"><h1>阈值调优工作台</h1><span class="ver">模型二 · 原型 v1.0</span></div>
+<div class="tabs"><div class="tab active" data-p="p1">建议列表</div><div class="tab" data-p="p2">建议详情</div><div class="tab" data-p="p3">确认与生效</div><div class="tab" data-p="p4">调整历史</div></div>
+<div class="panel active" id="p1"><div class="card"><div class="filters"><div class="item"><label>参数</label><select><option>全部</option><option>偏离幅度阈值</option><option>偏高频次阈值</option><option>扫货窗口阈值</option></select></div><div class="item"><label>分层</label><select><option>全部</option><option>主流联赛 · 让球</option><option>冷门联赛 · 让球</option></select></div><div class="item"><label>状态</label><select><option>全部</option><option>待处理</option><option>已采纳</option><option>未采纳</option></select></div><button class="btn btn-primary">查询</button><button class="btn btn-plain">重置</button></div></div><div class="card"><h3>调优建议（待处理）</h3><table><thead><tr><th>#</th><th>参数</th><th>分层</th><th>当前值</th><th>建议值</th><th>方向</th><th>误杀率</th><th>漏放率</th><th>命中量</th><th>来源</th><th>状态</th></tr></thead><tbody><tr><td>1</td><td>偏离幅度阈值</td><td>主流联赛 · 让球</td><td>3.0 分</td><td><b>3.4 分</b></td><td><span class="tag t-blue">收紧</span></td><td><span class="red">28%</span></td><td>3%</td><td>1,240</td><td><span class="tag t-none">模型二</span></td><td><span class="tag t-orange">待处理</span></td></tr><tr><td>2</td><td>偏高频次阈值</td><td>冷门联赛 · 让球</td><td>4 次</td><td><b>3 次</b></td><td><span class="tag t-blue">收紧</span></td><td><span class="red">31%</span></td><td>4%</td><td>386</td><td><span class="tag t-none">模型二</span></td><td><span class="tag t-orange">待处理</span></td></tr><tr><td>3</td><td>扫货窗口阈值</td><td>主流联赛 · 大小时</td><td>3 秒</td><td><b>4 秒</b></td><td><span class="tag t-green">放宽</span></td><td>9%</td><td><span class="red">12%</span></td><td>2,015</td><td><span class="tag t-blue">模型六 · 复盘触发</span></td><td><span class="tag t-orange">待处理</span></td></tr><tr><td>4</td><td>偏离持续时长阈值</td><td>主流联赛 · 让球</td><td>10 秒</td><td><span style="color:#8c8c8c">不建议调整</span></td><td>—</td><td>11%</td><td>4%</td><td>1,240</td><td><span class="tag t-none">模型二</span></td><td><span class="tag t-green">已关闭</span></td></tr><tr><td>5</td><td>大额资金阈值</td><td>主流联赛 · 让球</td><td>30 万</td><td><span style="color:#8c8c8c">转人工判断</span></td><td>—</td><td><span class="red">26%</span></td><td><span class="red">9%</span></td><td>1,240</td><td><span class="tag t-none">模型二</span></td><td><span class="tag t-orange">待处理</span></td></tr></tbody></table><div class="hint">「不建议调整」= 两个比率都在目标区间内；「转人工判断」= 两个比率同时超上限，说明该层数据分布异常，不是调阈值能解决的。</div></div></div>
+<div class="panel" id="p2"><div class="card"><div class="filters" style="justify-content:space-between"><div style="font-size:13px"><b>偏离幅度阈值</b>　主流联赛 · 让球　当前值 <span class="mono">3.0 分</span>　<span class="tag t-orange">待处理</span></div><button class="btn btn-plain">返回列表</button></div></div><div class="split"><div class="left"><div class="card"><h3>历史趋势（近 12 天）</h3><svg class="chart" viewBox="0 0 620 240" xmlns="http://www.w3.org/2000/svg"><rect width="620" height="240" fill="#fbfcfe"/><g stroke="#eef0f4"><line x1="48" y1="30" x2="600" y2="30"/><line x1="48" y1="78" x2="600" y2="78"/><line x1="48" y1="126" x2="600" y2="126"/><line x1="48" y1="174" x2="600" y2="174"/><line x1="48" y1="210" x2="600" y2="210"/></g><g stroke="#d0d5dd"><line x1="48" y1="20" x2="48" y2="210"/><line x1="48" y1="210" x2="600" y2="210"/></g><g fill="#8c8c8c" font-size="10" font-family="Arial"><text x="8" y="33">40%</text><text x="8" y="81">30%</text><text x="8" y="129">20%</text><text x="8" y="177">10%</text><text x="48" y="228">12-01</text><text x="160" y="228">12-03</text><text x="272" y="228">12-05</text><text x="384" y="228">12-07</text><text x="496" y="228">12-09</text><text x="560" y="228">12-11</text></g><line x1="48" y1="129" x2="600" y2="129" stroke="#fa8c16" stroke-width="1.4" stroke-dasharray="5 3"/><text x="500" y="124" fill="#fa8c16" font-size="10" font-family="Arial">误杀率上限 20%</text><line x1="48" y1="203" x2="600" y2="203" stroke="#52c41a" stroke-width="1.4" stroke-dasharray="5 3"/><text x="512" y="199" fill="#52c41a" font-size="10" font-family="Arial">漏放率上限 5%</text><polyline points="48,60 120,66 200,72 280,88 360,105 440,120 520,140 600,152" fill="none" stroke="#ff4d4f" stroke-width="2"/><polyline points="48,198 120,199 200,197 280,199 360,198 440,200 520,199 600,198" fill="none" stroke="#52c41a" stroke-width="2"/></svg><div class="legend"><span><i style="background:#ff4d4f"></i>误杀率（上升＝阈值偏松）</span><span><i style="background:#52c41a"></i>漏放率</span><span><i style="background:#fa8c16"></i>误杀率上限</span><span><i style="background:#52c41a"></i>漏放率上限</span></div><div class="hint">误杀率自 12-07 起持续越过上限，同期漏放率保持低位——典型的阈值偏松。</div></div></div><div class="right"><div class="card"><h3>当前实测</h3><table class="kv"><tr><td>误杀率</td><td><span class="red">28%</span> / 上限 20%</td></tr><tr><td>漏放率</td><td>3% / 上限 5%</td></tr><tr><td>命中量</td><td>1,240 单 / 最小样本 100 单</td></tr><tr><td>质检覆盖率</td><td>100%</td></tr></table></div><div class="card"><h3>建议依据</h3><div class="note">误杀率超出上限 40%，按步长（当前值的 10%）向收紧方向调整一档：<b>3.0 分 → 3.4 分</b>（四舍五入到 0.1）。漏放率未越线，无需放宽。</div></div></div></div><div class="card"><h3>工单</h3><table class="kv"><tr><td>工单编号</td><td><span class="mono">TUNE-20261215-0007</span></td></tr><tr><td>接收方</td><td>策略调优人员（主送）；风控系统组（抄送）</td></tr><tr><td>优先级</td><td><span class="tag t-none">普通</span></td></tr><tr><td>处理时限</td><td><span class="mono">7 天</span></td></tr><tr><td>建议动作</td><td>确认后写回配置，生效后跟踪 7 天的误杀率与漏放率变化</td></tr></table></div></div>
+<div class="panel" id="p3"><div class="card"><h3>确认与生效</h3><div class="filters" style="align-items:flex-start"><div class="item"><label>建议值</label><input type="text" value="3.4 分" style="width:110px"></div><div class="item"><label>处理结论</label><select><option>采纳</option><option>不采纳</option></select></div><div class="item"><label>不采纳理由</label><input type="text" placeholder="选「不采纳」时必填" style="width:260px"></div><button class="btn btn-primary">确认并写回配置</button><button class="btn btn-plain">取消</button></div><div class="hint">建议值可修改，但需与建议值一致才可采纳；不采纳必须填写理由。参数生效后由「模型六」跟踪其生效后的 Hold 变化，回写本表。</div></div><div class="card"><h3>同批建议（同一分层）</h3><table><thead><tr><th>参数</th><th>当前值</th><th>建议值</th><th>方向</th><th>状态</th></tr></thead><tbody><tr><td>偏离幅度阈值</td><td>3.0 分</td><td>3.4 分</td><td><span class="tag t-blue">收紧</span></td><td><span class="tag t-orange">待处理</span></td></tr><tr><td>偏离持续时长阈值</td><td>10 秒</td><td>不建议调整</td><td>—</td><td><span class="tag t-green">已关闭</span></td></tr><tr><td>大额资金阈值</td><td>30 万</td><td>转人工判断</td><td>—</td><td><span class="tag t-orange">待处理</span></td></tr></tbody></table></div></div>
+<div class="panel" id="p4"><div class="card"><h3>调整历史 · 偏离幅度阈值 / 主流联赛 · 让球</h3><table><thead><tr><th>#</th><th>调整时间</th><th>调整前</th><th>调整后</th><th>依据</th><th>操作人</th><th>结果</th></tr></thead><tbody><tr><td>1</td><td><span class="mono">2026-11-28 10:22</span></td><td>2.8 分</td><td>3.0 分</td><td>误杀率 25% 越线</td><td>linzq</td><td><span class="tag t-green">已改善</span></td></tr><tr><td>2</td><td><span class="mono">2026-11-14 09:05</span></td><td>3.2 分</td><td>2.8 分</td><td>漏放率 8% 越线</td><td>robinhan</td><td><span class="tag t-orange">部分改善</span></td></tr><tr><td>3</td><td><span class="mono">2026-10-30 14:41</span></td><td>3.0 分</td><td>3.2 分</td><td>上线初始值调优</td><td>system</td><td><span class="tag t-none">—</span></td></tr></tbody></table><div class="hint">「结果」由模型六在参数生效后跟踪 7 天的 Hold 变化回写。支持回滚到任意历史版本。</div><div style="margin-top:10px"><button class="btn btn-plain">回滚到 #2（2.8 分）</button></div></div></div>
+<script>
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active');});t.classList.add('active');document.getElementById(t.dataset.p).classList.add('active');});});
+</script>
+</body>
+</html>

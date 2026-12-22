@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赛事事件特征库</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;background:#f0f2f5;color:#1f2329;font-size:13px}
+.topbar{background:#1f4e79;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.topbar h1{font-size:16px;font-weight:600}
+.topbar .ver{font-size:12px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:10px}
+.tabs{background:#fff;border-bottom:1px solid #e0e4ea;padding:0 20px;display:flex;gap:2px}
+.tab{padding:11px 18px;cursor:pointer;font-size:13px;color:#5a6472;border-bottom:2px solid transparent;user-select:none}
+.tab:hover{color:#1f4e79}
+.tab.active{color:#1f4e79;font-weight:600;border-bottom-color:#1f4e79}
+.panel{display:none;padding:16px 20px}
+.panel.active{display:block}
+.card{background:#fff;border-radius:6px;border:1px solid #e6e9ef;padding:14px 16px;margin-bottom:14px}
+.card h3{font-size:13px;font-weight:600;color:#1f4e79;margin-bottom:10px;padding-left:8px;border-left:3px solid #1f4e79}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters .item{display:flex;align-items:center;gap:5px}
+.filters label{color:#5a6472;font-size:12px}
+select,input{border:1px solid #d0d5dd;border-radius:4px;padding:5px 8px;font-size:12px;background:#fff;color:#1f2329;font-family:inherit}
+.btn{border:none;border-radius:4px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn-primary{background:#1f4e79;color:#fff}
+.btn-plain{background:#fff;border:1px solid #d0d5dd;color:#1f2329}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1f4e79;color:#fff;font-weight:500;text-align:left;padding:8px 10px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #eef0f4}
+tbody tr:hover{background:#f7f9fc}
+.tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;line-height:1.5;white-space:nowrap}
+.t-red{background:#fff1f0;color:#cf1322;border:1px solid #ffccc7}
+.t-orange{background:#fff7e6;color:#d46b08;border:1px solid #ffe7ba}
+.t-purple{background:#f9f0ff;color:#722ed1;border:1px solid #efdbff}
+.t-blue{background:#e6f4ff;color:#0958d9;border:1px solid #bae0ff}
+.t-green{background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f}
+.t-none{background:#f5f5f5;color:#8c8c8c;border:1px solid #e0e0e0}
+.red{color:#ff4d4f}
+.green{color:#389e0d}
+.mono{font-family:"Courier New",monospace;font-size:11.5px}
+.split{display:flex;gap:14px;align-items:flex-start}
+.split .left{flex:1.35;min-width:0}
+.split .right{flex:1;min-width:0}
+.kv{width:100%;font-size:12px}
+.kv tr td:first-child{color:#5a6472;width:122px;white-space:nowrap}
+.kv tr td{padding:6px 0;border-bottom:1px dashed #eef0f4}
+.kv tr:last-child td{border-bottom:none}
+.note{background:#f7f9fc;border-left:3px solid #1f4e79;padding:9px 12px;font-size:12px;color:#5a6472;line-height:1.7}
+.hint{font-size:11.5px;color:#8c8c8c;margin-top:6px}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:#5a6472;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.todo{background:#fffbe6;border:1px solid #ffe58f;color:#874d00;padding:8px 12px;border-radius:4px;font-size:12px;margin-bottom:12px}
+.timeline{border-left:2px solid #e6e9ef;margin-left:6px;padding-left:14px}
+.timeline .ev{position:relative;padding-bottom:12px}
+.timeline .ev:before{content:"";position:absolute;left:-21px;top:4px;width:8px;height:8px;border-radius:50%;background:#1f4e79}
+.timeline .ev .tt{font-size:11.5px;color:#8c8c8c}
+</style>
+</head>
+<body>
+<div class="topbar"><h1>赛事事件特征库</h1><span class="ver">模型五 · 原型 v1.0</span></div>
+<div class="tabs"><div class="tab active" data-p="p1">事件识别提示</div><div class="tab" data-p="p2">事件详情与规则匹配</div><div class="tab" data-p="p3">规则库</div><div class="tab" data-p="p4">事件特征库</div></div>
+<div class="panel active" id="p1"><div class="card"><div class="filters"><div class="item"><label>类型</label><select><option>全部</option><option>赛制相关</option><option>比赛终止相关</option><option>比赛性质相关</option></select></div><div class="item"><label>联赛</label><select><option>全部</option><option>英超</option><option>西甲</option><option>日职联</option><option>东南亚联赛</option></select></div><div class="item"><label>时间范围</label><input type="text" value="近 30 天" style="width:120px"></div><button class="btn btn-primary">查询</button><button class="btn btn-plain">重置</button></div></div><div class="card"><h3>待处理的边界事件</h3><table><thead><tr><th>#</th><th>赛事</th><th>类型</th><th>触发条件</th><th>实测值</th><th>影响注单</th><th>匹配到的历史口径</th><th>状态</th></tr></thead><tbody><tr><td>1</td><td><span class="mono">曼城 vs 阿森纳</span></td><td><span class="tag t-red">赛制相关</span></td><td>赛制与开盘快照不一致</td><td>两回合 → 单回合</td><td><span class="red">1,204 单 / ¥86 万</span></td><td>以开盘时赛制为准结算</td><td><span class="tag t-orange">待处理</span></td></tr><tr><td>2</td><td><span class="mono">横滨水手 vs 川崎</span></td><td><span class="tag t-orange">比赛终止相关</span></td><td>未打满规定时长即终止</td><td>第 61 分钟终止</td><td>342 单 / ¥21 万</td><td>相关注单作废</td><td><span class="tag t-orange">待处理</span></td></tr><tr><td>3</td><td><span class="mono">某东南亚联赛 A vs B</span></td><td><span class="tag t-orange">比赛终止相关</span></td><td>长时中断后结束</td><td>中断 42 分钟</td><td>96 单 / ¥5.8 万</td><td>按终止时比分结算</td><td><span class="tag t-orange">待处理</span></td></tr><tr><td>4</td><td><span class="mono">丹麦 vs 法国</span></td><td><span class="tag t-purple">比赛性质相关</span></td><td>进攻统计显著偏低</td><td>射门数低于均值 68%</td><td>778 单 / ¥43 万</td><td>结果盘照常；衍生盘按条款处理</td><td><span class="tag t-orange">待处理</span></td></tr><tr><td>5</td><td><span class="mono">拜仁 vs 多特</span></td><td><span class="tag t-red">赛制相关</span></td><td>加时是否计入结果变更</td><td>原含加时 → 不含</td><td>540 单 / ¥35 万</td><td>以开盘时赛制为准结算</td><td><span class="tag t-green">已处理</span></td></tr></tbody></table><div class="hint">事件识别为自动触发，处理口径由结算人员确认后归档。</div></div></div><div class="panel" id="p2"><div class="card"><div class="filters" style="justify-content:space-between"><div style="font-size:13px"><b>曼城 vs 阿森纳</b>　<span class="tag t-red">赛制相关</span>　触发时间 <span class="mono">2026-12-15 18:22:04</span></div><button class="btn btn-plain">返回列表</button></div></div><div class="split"><div class="left"><div class="card"><h3>赛事信息与触发条件</h3><table class="kv"><tr><td>赛事</td><td>曼城 vs 阿森纳</td></tr><tr><td>联赛</td><td>英超</td></tr><tr><td>开赛时间</td><td><span class="mono">2026-12-15 21:00:00</span></td></tr><tr><td>开盘时赛制</td><td>两回合（12-22 次回合）</td></tr><tr><td>当前赛制</td><td><span class="red">单回合</span></td></tr><tr><td>判定依据</td><td>开赛后赛制与开盘时快照不一致</td></tr><tr><td>触发时刻</td><td><span class="mono">2026-12-15 18:22:04</span>（开赛前）</td></tr><tr><td>影响范围</td><td>该赛事全部盘口，共 1,204 单 / ¥86 万</td></tr></table></div><div class="card"><h3>触发条件实测值</h3><table><thead><tr><th>条件项</th><th>开盘快照</th><th>当前值</th><th>是否触发</th></tr></thead><tbody><tr><td>回合数</td><td>2</td><td>1</td><td><span class="red">是</span></td></tr><tr><td>是否含加时</td><td>是</td><td>是</td><td>否</td></tr><tr><td>主客场</td><td>主客场</td><td>主客场</td><td>否</td></tr><tr><td>是否中立场</td><td>否</td><td>否</td><td>否</td></tr></tbody></table></div></div><div class="right"><div class="card"><h3>匹配到的历史处理口径</h3><div class="note"><b>默认口径</b>：以开盘时的赛制为准结算。回合一经变更，相关盘口的预期值即改变（总进球数的预期值在两回合变一回合时约减半），已开的盘应保留原口径，不做追溯调整。<br><br><b>作废重开的情形</b>：赛制变更导致盘口经济含义明显改变时，作废并重开。是否达到「明显改变」由结算人员判定。</div></div><div class="card"><h3>各家平台的规则差异</h3><table><thead><tr><th>平台类别</th><th>既有规则</th><th>与默认口径的差异</th></tr></thead><tbody><tr><td>Y 站点</td><td>以开盘时赛制为准结算</td><td>一致</td></tr><tr><td>B 站点</td><td>赛制变更后按新赛制结算</td><td><span class="red">不一致</span></td></tr><tr><td>包网</td><td>未明确约定，按个案协商</td><td><span class="tag t-orange">需协商</span></td></tr></tbody></table></div><div class="card"><h3>工单</h3><table class="kv"><tr><td>工单编号</td><td><span class="mono">EVT-20261215-0012</span></td></tr><tr><td>接收方</td><td>结算人员（主送）；风控系统组（抄送）</td></tr><tr><td>优先级</td><td><span class="tag t-red">加急</span>（赛制相关，影响结算时效）</td></tr><tr><td>处理时限</td><td><span class="mono">4 小时</span></td></tr><tr><td>建议动作</td><td>按默认口径结算，并同步与 B 站点沟通其规则差异</td></tr></table></div></div></div></div><div class="panel" id="p3"><div class="card"><h3>规则库维护</h3><table><thead><tr><th>事件类型</th><th>条款编号</th><th>条款内容</th><th>版本</th><th>最近修改</th></tr></thead><tbody><tr><td><span class="tag t-red">赛制相关</span></td><td>R-1.1</td><td>以开盘时的赛制为准结算</td><td>v3</td><td><span class="mono">2026-11-20</span></td></tr><tr><td><span class="tag t-red">赛制相关</span></td><td>R-1.2</td><td>赛制变更导致盘口经济含义明显改变的，作废重开</td><td>v2</td><td><span class="mono">2026-10-08</span></td></tr><tr><td><span class="tag t-orange">比赛终止相关</span></td><td>R-2.1</td><td>未完赛且不满足最低时长要求的，相关注单作废</td><td>v4</td><td><span class="mono">2026-12-02</span></td></tr><tr><td><span class="tag t-orange">比赛终止相关</span></td><td>R-2.2</td><td>已满足最低时长要求的，按终止时比分结算</td><td>v3</td><td><span class="mono">2026-11-14</span></td></tr><tr><td><span class="tag t-purple">比赛性质相关</span></td><td>R-3.1</td><td>结果盘照常结算</td><td>v1</td><td><span class="mono">2026-09-30</span></td></tr><tr><td><span class="tag t-purple">比赛性质相关</span></td><td>R-3.2</td><td>受明显影响的衍生盘口按本条款处理</td><td>v2</td><td><span class="mono">2026-10-22</span></td></tr></tbody></table></div><div class="card"><h3>平台差异条款</h3><table><thead><tr><th>事件类型</th><th>平台类别</th><th>差异条款</th></tr></thead><tbody><tr><td>赛制相关</td><td>B 站点</td><td>赛制变更后按新赛制结算</td></tr><tr><td>赛制相关</td><td>包网</td><td>未明确约定，按个案协商</td></tr><tr><td>比赛终止相关</td><td>B 站点</td><td>未打满 80 分钟一律作废</td></tr><tr><td>比赛性质相关</td><td>Y 站点</td><td>衍生盘口按历史均值判定是否受影响</td></tr></tbody></table></div><div style="margin-top:10px"><button class="btn btn-primary">新增条款</button> <button class="btn btn-plain">查看版本历史</button></div></div><div class="panel" id="p4"><div class="card"><h3>事件特征库</h3><table><thead><tr><th>#</th><th>归档时间</th><th>赛事</th><th>类型</th><th>触发条件实测值</th><th>影响范围</th><th>最终处理口径</th><th>处理人</th></tr></thead><tbody><tr><td>1</td><td><span class="mono">2026-12-14</span></td><td><span class="mono">拜仁 vs 多特</span></td><td><span class="tag t-red">赛制相关</span></td><td>加时由含改为不含</td><td>540 单 / ¥35 万</td><td>以开盘时赛制为准</td><td>robinhan</td></tr><tr><td>2</td><td><span class="mono">2026-12-11</span></td><td><span class="mono">某西甲赛事</span></td><td><span class="tag t-orange">比赛终止相关</span></td><td>第 74 分钟终止</td><td>218 单 / ¥14 万</td><td>按终止时比分结算</td><td>linzq</td></tr><tr><td>3</td><td><span class="mono">2026-12-06</span></td><td><span class="mono">某日职联赛事</span></td><td><span class="tag t-purple">比赛性质相关</span></td><td>射门数低于均值 61%</td><td>412 单 / ¥26 万</td><td>结果盘照常，衍盘按 R-3.2</td><td>robinhan</td></tr><tr><td>4</td><td><span class="mono">2026-11-29</span></td><td><span class="mono">某东南亚联赛</span></td><td><span class="tag t-orange">比赛终止相关</span></td><td>罢赛终止</td><td>86 单 / ¥4.2 万</td><td>相关注单作废</td><td>linzq</td></tr></tbody></table><div class="hint">支持按类型、联赛、时间检索；归档记录不可修改，新口径以新版本条款落库。</div></div></div>
+<script>document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active');});t.classList.add('active');document.getElementById(t.dataset.p).classList.add('active');});});</script>
+</body>
+</html>
