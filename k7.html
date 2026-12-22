@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>查看日志「结果」字段文案 · 改造前后交互原型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:#F0F2F5;color:#262626;font-size:10.50px;padding:14px;-webkit-font-smoothing:antialiased}
+
+  .pagehead{max-width:1140px;margin:0 auto 12px}
+  .pagehead h1{font-size:13.50px;color:#1F3864;font-weight:700}
+  .pagehead .sub{font-size:9.38px;color:#8C8C8C;margin-top:5px}
+  .switch{display:flex;max-width:1140px;margin:14px auto 0}
+  .switch button{flex:1;padding:11px 0;font-size:10.50px;font-family:inherit;cursor:pointer;
+    background:#fff;border:1px solid #D9D9D9;color:#595959}
+  .switch button:first-child{border-radius:4px 0 0 4px}
+  .switch button:last-child{border-radius:0 4px 4px 0;border-left:0}
+  .switch button.on{background:#1668DC;border-color:#1668DC;color:#fff;font-weight:600}
+
+  .page{max-width:1140px;margin:16px auto 0;background:#fff;border:1px solid #E8E8E8;border-radius:4px}
+  .tabs{display:flex;gap:26px;padding:0 18px;border-bottom:1px solid #E8E8E8;overflow-x:auto}
+  .tabs span{padding:13px 2px;font-size:10.12px;color:#595959;border-bottom:2px solid transparent;white-space:nowrap}
+  .tabs span.on{color:#1668DC;font-weight:600;border-bottom-color:#1668DC}
+  .qbar{padding:11px 14px;border-bottom:1px solid #E8E8E8}
+  .qrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:12px}
+  .qrow:last-child{margin-bottom:0}
+  .qf{display:flex;align-items:center;gap:8px}
+  .qf label{font-size:9.38px;white-space:nowrap}
+  .qf input,.qf select{height:23px;border:1px solid #D9D9D9;border-radius:4px;padding:0 8px;
+    font-size:9.38px;font-family:inherit;background:#fff}
+  .qf input{width:150px}
+  .qf input::placeholder{color:#BFBFBF}
+  .qbtn{height:23px;padding:0 16px;border-radius:4px;font-size:9.38px;border:1px solid #D9D9D9;
+    background:#fff;cursor:pointer;font-family:inherit}
+  .qbtn.primary{background:#1668DC;border-color:#1668DC;color:#fff}
+  .vip{display:flex;align-items:center;gap:11px;font-size:9.38px;flex-wrap:wrap}
+  .vip i{font-style:normal;display:flex;align-items:center;gap:5px}
+
+  table.list{width:100%;border-collapse:collapse;font-size:9.38px}
+  table.list th{background:#FAFAFA;font-weight:600;text-align:left;padding:8px 8px;
+    border-bottom:1px solid #E8E8E8;white-space:nowrap}
+  table.list td{padding:8px 8px;border-bottom:1px solid #F0F0F0;vertical-align:middle}
+  .masked{filter:blur(4px);color:#BFBFBF;user-select:none}
+  /* 日志入口按钮：订单号前的图标按钮 */
+  .logbtn{width:20px;height:20px;border:1px solid #91CAFF;background:#E6F4FF;border-radius:3px;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    color:#1668DC;font-size:9.00px;line-height:1;margin-right:7px;vertical-align:middle}
+  .logbtn:hover{background:#BAE0FF;border-color:#4096FF}
+  .ordno{display:inline-flex;align-items:center;color:#595959}
+  .sumrow td{background:#FAFAFA;font-weight:600;color:#FF4D4F}
+
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;
+    justify-content:center;z-index:50;padding:20px;overflow:auto}
+  .mask.show{display:flex}
+  .modal{background:#fff;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);
+    overflow:hidden;animation:pop .16s ease-out;flex:none}
+  @keyframes pop{from{transform:scale(.97);opacity:0}to{transform:scale(1);opacity:1}}
+  .mhead{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;
+    border-bottom:1px solid #F0F0F0}
+  .mhead h3{font-size:11.62px;font-weight:600}
+  .mclose{width:24px;height:24px;border:0;background:none;color:#8C8C8C;font-size:13.50px;cursor:pointer}
+  .mclose:hover{background:#F5F5F5;color:#262626;border-radius:3px}
+  .lfoot{padding:14px 22px 18px;text-align:right;border-top:1px solid #F0F0F0}
+  .footbtn{height:24px;padding:0 16px;border-radius:4px;font-size:9.38px;border:0;
+    background:#1668DC;color:#fff;cursor:pointer;font-family:inherit}
+
+  .logmodal{width:1200px;max-width:97vw}
+  table.log{width:100%;border-collapse:collapse;font-size:9.38px}
+  table.log th{background:#E8A33D;color:#fff;font-weight:600;text-align:center;
+    padding:9px 8px;border:1px solid #E8A33D;white-space:nowrap}
+  table.log td{padding:8px 8px;border:1px solid #F0F0F0;text-align:center;vertical-align:middle}
+  table.log td.note{text-align:left;line-height:1.6}
+
+  .cap{max-width:1140px;margin:14px auto 0;font-size:9.38px;color:#8C8C8C;line-height:1.75}
+  .cap b{color:#262626}
+  .badge{display:inline-block;font-size:8.62px;padding:3px 9px;border-radius:3px;margin-bottom:14px}
+  .badge.before{background:#FFF7E6;color:#AD6800;border:1px solid #FFE7BA}
+  .badge.after{background:#F6FFED;color:#237804;border:1px solid #B7EB8F}
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <h1>查看日志「结果」字段 · 改造前后交互原型</h1>
+  <div class="sub">入口：订单号前的日志按钮</div>
+</div>
+
+<div class="switch">
+  <button id="tabBefore" class="on" onclick="switchMode('before')">① 改造前（显示「失败」）</button>
+  <button id="tabAfter" onclick="switchMode('after')">② 改造后（显示「转人工审核」）</button>
+</div>
+
+<div class="page">
+  <div class="tabs">
+    <span>待审核列表</span><span>流水审核列表</span><span class="on">审核挂起列表</span>
+    <span>复审列表</span><span>历史记录列表</span><span>扣款记录</span><span>策略日志</span>
+  </div>
+  <div class="qbar">
+    <div class="qrow">
+      <div class="qf"><label>订单号：</label><input placeholder="请输入订单号"></div>
+      <div class="qf"><label>会员账号：</label><input placeholder="请输入会员账号"></div>
+      <div class="qf"><label>申请时间：</label><input value="2026-11-01 00:00:00" style="width:158px"></div>
+      <div class="qf"><label>真实姓名：</label><input placeholder="请输入真实姓名"></div>
+      <div class="qf"><label>提款金额：</label><input placeholder="请输入金额" style="width:110px"></div>
+    </div>
+    <div class="qrow">
+      <div class="qf"><label>挂起原因：</label><select style="width:110px"><option>全部</option></select></div>
+      <div class="qf"><label>挂起人：</label><input placeholder="请输入挂起人"></div>
+      <div class="qf"><label>提款站点：</label><select style="width:110px"><option>y1</option></select></div>
+      <div class="qf"><label>挂起类型：</label><select style="width:110px"><option>全部</option></select></div>
+    </div>
+    <div class="qrow" style="margin-bottom:0">
+      <div class="vip">
+        <span>会员等级：</span>
+        <i><input type="checkbox"> 全选</i>
+        <i><input type="checkbox"> VIP0</i><i><input type="checkbox"> VIP1</i>
+        <i><input type="checkbox"> VIP2</i><i><input type="checkbox"> VIP3</i>
+        <i><input type="checkbox"> VIP4</i><i><input type="checkbox"> VIP5</i>
+        <i><input type="checkbox"> VIP6</i><i><input type="checkbox"> VIP7</i>
+        <i><input type="checkbox"> VIP8</i><i><input type="checkbox"> VIP9</i>
+        <i><input type="checkbox"> VIP10</i>
+      </div>
+      <button class="qbtn primary">筛选</button>
+      <button class="qbtn">重置</button>
+    </div>
+  </div>
+
+  <table class="list">
+    <thead><tr>
+      <th>订单号</th><th>提款站点</th><th>会员账号</th><th>会员等级</th><th>上级代理</th>
+      <th>提款金额 ⇅</th><th>申请时间</th><th>真实姓名</th><th>收款信息</th>
+      <th>上笔存款金额 ⇅</th><th>风险分数</th><th>会员标签</th><th>系统审核结果</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td>
+          <span class="ordno">
+            <span class="logbtn" title="查看日志" onclick="openLog()">▤</span>
+            JSTA202611081723363251
+          </span>
+        </td>
+        <td>Y1</td>
+        <td style="color:#1668DC">robin2026</td>
+        <td>VIP0</td>
+        <td>ggxzh10000</td>
+        <td style="color:#FF4D4F">1,000.00</td>
+        <td>2026-11-08 17:23:36</td>
+        <td><span class="masked">李某某</span></td>
+        <td><span class="masked">中国银行 66450…</span></td>
+        <td>0.00</td>
+        <td><span style="color:#FF4D4F">●</span></td>
+        <td>
+          <div style="color:#1668DC;font-size:9.00px;line-height:1.75">
+            [行为] 睡眠账号<br>[行为] 批量打水<br>[账户] 命中高危险标签审核挂起
+          </div>
+        </td>
+      </tr>
+      <tr class="sumrow"><td colspan="5" style="color:#FF4D4F">合计</td><td>1,000.00</td><td colspan="7"></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="cap" id="capText"></div>
+
+<!-- ============ 查看日志弹窗 ============ -->
+<div class="mask" id="maskLog">
+  <div class="modal logmodal">
+    <div class="mhead"><h3>查看日志</h3><button class="mclose" onclick="closeLog()">✕</button></div>
+    <div style="padding:14px 17px 4px">
+      <div id="logBadge"></div>
+      <table class="log">
+        <thead><tr>
+          <th style="width:150px">操作</th><th style="width:170px">时间</th><th style="width:76px">结果</th>
+          <th style="width:96px">耗时</th><th style="width:110px">操作人</th><th>备注</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>会员提交</td><td>2026-11-08 15:50:00</td><td></td><td>00:00:00</td><td>robin2026</td><td class="note">会员申请提款1500元</td></tr>
+          <tr><td>自动风控审核开始</td><td>2026-11-08 15:50:00</td><td></td><td>00:00:00</td><td></td><td class="note"></td></tr>
+          <tr><td>自动风控审核开始</td><td>2026-11-08 15:50:10</td><td></td><td>00:00:09</td><td></td><td class="note"></td></tr>
+          <tr><td>自动风控审核开始</td><td>2026-11-08 15:51:00</td><td></td><td>00:00:50</td><td></td><td class="note"></td></tr>
+          <tr><td>人工风控审核挂起</td><td>2026-11-08 15:51:00</td><td></td><td>00:00:00</td><td>系统</td><td class="note">[账户] 命中高危险标签审核挂起</td></tr>
+          <tr><td>自动风控审核结束</td><td>2026-11-08 15:51:00</td><td id="resCell1" style="color:#8C8C8C">失败</td><td>08:00:00</td><td></td><td class="note"></td></tr>
+          <tr><td>人工风控审核领取</td><td>2026-11-08 15:51:24</td><td></td><td>00:00:25</td><td>robinhan</td><td class="note"></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lfoot"><button class="footbtn" onclick="closeLog()">我知道了 ok</button></div>
+  </div>
+</div>
+
+<script>
+let mode = 'before';
+
+function switchMode(m){
+  mode = m;
+  document.getElementById('tabBefore').className = (m==='before' ? 'on' : '');
+  document.getElementById('tabAfter').className  = (m==='after'  ? 'on' : '');
+
+  const c1 = document.getElementById('resCell1');   // 自动风控审核结束 —— 本次改写
+  // resCell2（人工风控审核结束）保持「失败」不变，不参与切换
+
+  if(m === 'before'){
+    c1.textContent = '失败'; c1.style.color = '#8C8C8C';
+    document.getElementById('logBadge').innerHTML = '';
+    document.getElementById('capText').innerHTML = '';
+  } else {
+    c1.textContent = '转人工审核'; c1.style.color = '#237804';
+    document.getElementById('logBadge').innerHTML = '';
+    document.getElementById('capText').innerHTML = '';
+  }
+}
+function openLog(){
+  document.getElementById('maskLog').classList.add('show');
+}
+function closeLog(){
+  document.getElementById('maskLog').classList.remove('show');
+}
+switchMode('before');
+</script>
+</body>
+</html>

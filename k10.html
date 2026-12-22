@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>Y系 · 新增「警告后通过 / 警告后拒绝」改造对比</title><style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:#F5F7FA;color:#262626;font-size:12px;padding:18px}
+  .wrap{max-width:1560px;margin:0 auto}
+  .cap{font-size:16px;font-weight:700;color:#1F3864;margin-bottom:14px}
+  .tabs{display:flex;margin-bottom:18px;border-bottom:1px solid #D9D9D9}
+  .tabs button{padding:10px 26px;font-size:13.5px;font-family:inherit;cursor:pointer;background:#fff;
+    border:1px solid #D9D9D9;border-bottom:0;color:#595959;border-radius:6px 6px 0 0;margin-right:6px;position:relative;top:1px}
+  .tabs button.on{color:#1668DC;font-weight:700;box-shadow:0 -2px 0 #1668DC inset}
+  .panel{display:none}.panel.on{display:block}
+  .mtitle{font-size:12.5px;font-weight:700;color:#595959;margin:18px 0 9px}
+  .modal{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.09);border:1px solid #E8ECF1;overflow:hidden;margin-bottom:18px}
+  .mh{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid #EEF1F5;font-size:15px;font-weight:700}
+  .mx{color:#8C8C8C;font-size:17px}
+  .mb{padding:15px 18px 6px}
+  .redline{color:#FF4D4F;font-size:13px;font-weight:700;margin-bottom:13px}
+  .sech{font-size:13.5px;font-weight:700;margin:0 0 9px}
+  table.info{width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid #E8ECF1;margin-bottom:14px}
+  table.info th{background:#FAFBFC;border:1px solid #E8ECF1;padding:10px;text-align:left;font-weight:400;color:#595959;width:92px}
+  table.info td{border:1px solid #E8ECF1;padding:10px;font-weight:700}
+  table.info td.bank{font-weight:400;line-height:1.85}
+  .sysrow2{display:flex;border:1px solid #E8ECF1;margin-bottom:9px}
+  .sysrow2 .c{flex:1;padding:12px;font-size:12.5px;color:#1668DC;border-right:1px solid #E8ECF1}
+  .sysrow2 .chk{width:126px;display:flex;align-items:center;justify-content:center;font-size:12.5px}
+  .chk input{margin-right:6px;transform:scale(1.12)}
+  table.grid{width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid #E8ECF1;margin-bottom:14px}
+  table.grid th{background:#FAFBFC;border:1px solid #E8ECF1;padding:10px 9px;color:#595959;font-weight:700}
+  table.grid td{border:1px solid #E8ECF1;padding:10px 9px;text-align:center}
+  .tag{display:inline-block;padding:2px 8px;border-radius:2px;font-size:11.5px;color:#874D00;background:#FFD666;margin:0 2px}
+  .tag.g{background:#B7EB8F;color:#135200}
+  .mf{padding:13px 18px 15px;border-top:1px solid #EEF1F5;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .mf .note{color:#FF4D4F;font-size:12px;flex:1}
+  .btns{display:flex;gap:10px;align-items:center}
+  .btn{height:33px;padding:0 19px;border-radius:4px;font-size:13px;border:1px solid #D9D9D9;background:#fff;font-family:inherit;white-space:nowrap}
+  .btn.p{background:#1668DC;border-color:#1668DC;color:#fff;font-weight:700}
+  .btn.w{background:#FA8C16;border-color:#FA8C16;color:#fff;font-weight:700}
+  .fbar{background:#fff;border:1px solid #E8ECF1;border-radius:6px;padding:15px 17px;margin-bottom:14px}
+  .frow{display:flex;flex-wrap:wrap;gap:13px 19px;justify-content:flex-start}
+  .frow .qf{flex:0 0 calc((100% - 57px) / 4);max-width:calc((100% - 57px) / 4);min-width:0}
+  .qf label{display:block;font-size:11.5px;color:#8C8C8C;margin-bottom:5px}
+  .inp{height:33px;border:1px solid #D9D9D9;border-radius:4px;padding:0 10px;font-size:12.5px;display:flex;align-items:center;background:#fff}
+  .inp.ph{color:#BFBFBF}
+  .inp.sel{justify-content:space-between}
+  .inp.sel .car{color:#8C8C8C;font-size:9px}
+  .fbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:13px}
+  .scroll{overflow-x:auto;background:#fff;border:1px solid #E8ECF1;border-radius:6px}
+  table.hist{border-collapse:collapse;font-size:12px;min-width:100%}
+  table.hist th{background:#2C5C97;color:#fff;font-weight:700;padding:11px 12px;border:1px solid #4A76A8;text-align:center;white-space:nowrap}
+  table.hist td{padding:11px 12px;border:1px solid #E8ECF1;text-align:center;white-space:nowrap}
+  .count{margin-top:9px;font-size:12px;color:#8C8C8C}
+  .wsec{font-size:13.5px;font-weight:700;margin:24px 0 10px}
+  .pair2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .overlay{background:#DDE1E6;border-radius:6px;padding:22px}
+  .cap3{font-size:12.5px;font-weight:700;color:#334155;margin-bottom:12px;text-align:center}
+  .wmodal{background:#fff;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.18);border:1px solid #E8ECF1;overflow:hidden}
+  .wfld{margin-bottom:15px}
+  .wfld label{display:block;font-size:12.5px;font-weight:700;margin-bottom:7px}
+  .wfld label i{color:#FF4D4F;font-style:normal;margin-right:3px}
+  .wfld .sel{border:1px solid #D9D9D9;border-radius:4px;padding:9px 11px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+  .wfld .sel .car{color:#8C8C8C;font-size:9px}
+  .wfld .ta{border:1px solid #D9D9D9;border-radius:4px;padding:9px 11px;font-size:12.5px;height:74px;position:relative;color:#BFBFBF}
+  .wfld .ta .cnt{position:absolute;right:9px;bottom:6px;font-size:11px}
+  .ddwrap{border:1px solid #D9D9D9;border-radius:4px;margin-bottom:8px;overflow:hidden}
+  .ddwrap .hd2{background:#FAFBFC;border-bottom:1px solid #EEF1F5;padding:7px 11px;color:#8C8C8C;font-size:11.5px}
+  .ddwrap .it2{padding:8px 11px;border-bottom:1px solid #F5F7FA;font-size:12.5px}
+  .ddwrap .it2:last-child{border-bottom:0}
+  .ddwrap .it2.on{background:#E6F4FF;color:#0958D9;font-weight:700}
+</style></head><body><div class="wrap"><div class="cap">Y系（A2 / A8）· 警告订单处理优化</div><div class="tabs"><button id="tab1" class="on" onclick="show('before')">改造前</button><button id="tab2" onclick="show('after')">改造后</button></div><div id="pBefore" class="panel on"><div class="mtitle">审核通过弹窗</div>
+      <div class="modal">
+        <div class="mh"><span>审核通过</span><span class="mx">✕</span></div>
+        <div class="mb">
+          <div class="redline">请仔细检查相关信息是否正确！</div>
+          <table class="info">
+            <tr><th>会员账号</th><td>robin2026</td><th>VIP等级</th><td>VIP0</td>
+              <th>提款金额</th><td>800.00</td></tr>
+            <tr><th>收款信息</th><td class="bank" colspan="5">
+              银行名称：中国银行<br>开户人姓名：505E2D0F… 🔒<br>
+              银行卡号：66450409… 🔒<br>银行卡地址：359BC00E… 🔒</td></tr>
+          </table>
+          <div class="sech">系统审核结果</div>
+          <div class="sysrow2">
+            <div class="c">[行为] 代理线刷子</div>
+            <div class="c">[内控] 短时提款次数过多</div>
+            <div class="chk"><input type="checkbox" checked> 我已查看</div>
+          </div>
+          <div class="sech" style="margin-top:15px">标签信息</div>
+          <table class="grid">
+            <thead><tr><th style="width:54px">序号</th><th style="width:108px">标签类型</th>
+              <th>标签名称</th><th style="width:102px">操作</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>风控标签</td><td><span class="tag">FwDlq70</span></td>
+                <td rowspan="2"><input type="checkbox" checked> 我已查看</td></tr>
+              <tr><td>2</td><td>财务标签</td>
+                <td><span class="tag">CstplNB</span><span class="tag g">Cn8nO7U</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mf">
+          <div class="note">请仔细检查系统审核结果，玩家标签，备注信息，确认已查看后才能提交通过</div>
+          <div class="btns"><button class="btn">取 消</button><button class="btn p">确 认</button></div>
+        </div>
+      </div><div class="mtitle">审核拒绝弹窗</div>
+      <div class="modal">
+        <div class="mh"><span>审核拒绝</span><span class="mx">✕</span></div>
+        <div class="mb">
+          <div class="wfld"><label><i>*</i>拒绝原因</label><div class="sel" style="color:#BFBFBF">请输入拒绝原因 <span class="car">▼</span></div></div>
+          <div class="wfld"><label><i>*</i>原因内容</label><div class="ta" style="color:#BFBFBF">自动填充已选择的拒绝原因，可在此基础上编辑<span class="cnt">0 / 100</span></div></div>
+          <div class="wfld"><label>风控备注</label><div class="ta" style="color:#BFBFBF">如有需要，请输入备注<span class="cnt">0 / 100</span></div></div>
+        </div>
+        <div class="mf" style="justify-content:flex-end">
+          <div class="btns"><button class="btn">取 消</button><button class="btn p">确 定</button></div>
+        </div>
+      </div><div class="mtitle">会员列表 · 基本信息 · 备注信息</div>
+      <div class="modal">
+        <div class="mh"><span>会员列表 · 基本信息 · 备注信息</span><span class="mx">✕</span></div>
+        <div class="mb">
+          <table class="grid">
+            <thead><tr><th style="width:48px">序号</th><th>备注内容</th><th style="width:98px">风控标签</th>
+              <th style="width:82px">敏感备注</th><th style="width:92px">操作人</th>
+              <th style="width:150px">操作时间</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td style="text-align:left"><span style="color:#237804">启用：</span>修改登录密码</td>
+                <td>—</td><td>否</td><td>robinhan</td><td>2026-11-10 16:10:20</td></tr></tbody>
+          </table>
+        </div>
+      </div><div class="mtitle">提款审核历史查询</div>
+      <div class="fbar">
+        <div class="frow">
+          <div class="qf"><label>订单号</label><div class="inp ph">请输入订单号</div></div>
+          <div class="qf"><label>会员账号</label><div class="inp">robin2026</div></div>
+          <div class="qf"><label>状态</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>出款方式</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>申请时间</label><div class="inp ph">开始时间 → 结束时间</div></div>
+          <div class="qf"><label>所属站点</label><div class="inp ph">请选择所属站点</div></div>
+          <div class="qf"><label>命中策略</label><div class="inp ph">包含命中 / 无</div></div>
+        </div>
+        <div class="fbtns"><button class="btn p">搜索</button><button class="btn">重置</button>
+          <button class="btn">导出 excel</button></div>
+      </div><div class="scroll"><table class="hist"><thead><tr><th>订单号</th><th>会员账号</th><th>会员等级</th><th>提款金额</th><th>申请时间</th><th>系统审核结果</th><th>风控审核人</th><th>审核角色</th><th>出款状态</th></tr></thead><tbody><tr><td>JQTA202611241813019559</td><td>robin2026</td><td>VIP0</td><td>800.00</td><td>2026-11-24 18:13:30</td><td style="font-size:11px;line-height:1.65;text-align:left">[行为]代理线刷子<br>[内控]短时提款次数过多</td><td>robinhan</td><td>风控小组-新-2</td><td>审核通过</td></tr><tr><td>TKTQ202611221747285539</td><td>ssp006aa</td><td>VIP1</td><td>111.00</td><td>2026-11-22 17:47:28</td><td>—</td><td>—</td><td>—</td><td>提款成功</td></tr></tbody></table></div><div class="count">共 2 条记录</div></div><div id="pAfter" class="panel"><div class="mtitle">审核通过弹窗</div>
+      <div class="modal">
+        <div class="mh"><span>审核通过</span><span class="mx">✕</span></div>
+        <div class="mb">
+          <div class="redline">请仔细检查相关信息是否正确！</div>
+          <table class="info">
+            <tr><th>会员账号</th><td>robin2026</td><th>VIP等级</th><td>VIP0</td>
+              <th>提款金额</th><td>800.00</td></tr>
+            <tr><th>收款信息</th><td class="bank" colspan="5">
+              银行名称：中国银行<br>开户人姓名：505E2D0F… 🔒<br>
+              银行卡号：66450409… 🔒<br>银行卡地址：359BC00E… 🔒</td></tr>
+          </table>
+          <div class="sech">系统审核结果</div>
+          <div class="sysrow2">
+            <div class="c">[行为] 代理线刷子</div>
+            <div class="c">[内控] 短时提款次数过多</div>
+            <div class="chk"><input type="checkbox" checked> 我已查看</div>
+          </div>
+          <div class="sech" style="margin-top:15px">标签信息</div>
+          <table class="grid">
+            <thead><tr><th style="width:54px">序号</th><th style="width:108px">标签类型</th>
+              <th>标签名称</th><th style="width:102px">操作</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>风控标签</td><td><span class="tag">FwDlq70</span></td>
+                <td rowspan="2"><input type="checkbox" checked> 我已查看</td></tr>
+              <tr><td>2</td><td>财务标签</td>
+                <td><span class="tag">CstplNB</span><span class="tag g">Cn8nO7U</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mf">
+          <div class="note">请仔细检查系统审核结果，玩家标签，备注信息，确认已查看后才能提交通过</div>
+          <div class="btns"><button class="btn">取 消</button><button class="btn p">确 认</button><button class="btn w">警 告 后 通 过</button></div>
+        </div>
+      </div><div class="mtitle">审核拒绝弹窗</div>
+      <div class="modal">
+        <div class="mh"><span>审核拒绝</span><span class="mx">✕</span></div>
+        <div class="mb">
+          <div class="wfld"><label><i>*</i>拒绝原因</label><div class="sel" style="color:#BFBFBF">请输入拒绝原因 <span class="car">▼</span></div></div>
+          <div class="wfld"><label><i>*</i>原因内容</label><div class="ta" style="color:#BFBFBF">自动填充已选择的拒绝原因，可在此基础上编辑<span class="cnt">0 / 100</span></div></div>
+          <div class="wfld"><label>风控备注</label><div class="ta" style="color:#BFBFBF">如有需要，请输入备注<span class="cnt">0 / 100</span></div></div>
+        </div>
+        <div class="mf" style="justify-content:flex-end">
+          <div class="btns"><button class="btn">取 消</button><button class="btn p">确 定</button><button class="btn w">警 告 后 拒 绝</button></div>
+        </div>
+      </div><div class="mtitle">会员列表 · 基本信息 · 备注信息</div>
+      <div class="modal">
+        <div class="mh"><span>会员列表 · 基本信息 · 备注信息</span><span class="mx">✕</span></div>
+        <div class="mb">
+          <table class="grid">
+            <thead><tr><th style="width:48px">序号</th><th>备注内容</th><th style="width:98px">风控标签</th>
+              <th style="width:82px">敏感备注</th><th style="width:92px">操作人</th>
+              <th style="width:150px">操作时间</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td style="text-align:left"><span style="color:#237804">启用：</span>修改登录密码</td>
+                <td>—</td><td>否</td><td>robinhan</td><td>2026-11-10 16:10:20</td></tr>
+              <tr><td>2</td><td style="text-align:left;color:#D4380D">已警告</td>
+                <td>—</td><td>是</td><td>robinhan</td><td>2026-11-26 14:32:10</td></tr>
+              <tr><td>3</td><td style="text-align:left;color:#D4380D">已警告 重打流水后放行</td>
+                <td>—</td><td>是</td><td>robinhan</td><td>2026-11-27 10:05:33</td></tr></tbody>
+          </table>
+        </div>
+      </div><div class="mtitle">提款审核历史查询</div>
+      <div class="fbar">
+        <div class="frow">
+          <div class="qf"><label>订单号</label><div class="inp ph">请输入订单号</div></div>
+          <div class="qf"><label>会员账号</label><div class="inp">robin2026</div></div>
+          <div class="qf"><label>状态</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>出款方式</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>申请时间</label><div class="inp ph">开始时间 → 结束时间</div></div><div class="qf"><label>是否警告</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>所属站点</label><div class="inp ph">请选择所属站点</div></div>
+          <div class="qf"><label>命中策略</label><div class="inp ph">包含命中 / 无</div></div>
+        </div>
+        <div class="fbtns"><button class="btn p">搜索</button><button class="btn">重置</button>
+          <button class="btn">导出 excel</button></div>
+      </div><div class="scroll"><table class="hist"><thead><tr><th>订单号</th><th>会员账号</th><th>会员等级</th><th>提款金额</th><th>申请时间</th><th>系统审核结果</th><th>是否警告</th><th>后续处理</th><th>风控审核人</th><th>审核角色</th><th>出款状态</th></tr></thead><tbody><tr><td>JQTA202611241813019559</td><td>robin2026</td><td>VIP0</td><td>800.00</td><td>2026-11-24 18:13:30</td><td style="font-size:11px;line-height:1.65;text-align:left">[行为]代理线刷子<br>[内控]短时提款次数过多</td><td>是</td><td>—</td><td>robinhan</td><td>风控小组-新-2</td><td>审核通过</td></tr><tr><td>TKTQ202611221747285539</td><td>ssp006aa</td><td>VIP1</td><td>111.00</td><td>2026-11-22 17:47:28</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>提款成功</td></tr></tbody></table></div><div class="count">共 2 条记录，其中「是否警告 = 是」1 条</div>
+  <div class="wsec">备注信息窗口</div>
+  <div class="pair2">
+    <div class="overlay"><div class="cap3">固定选项</div>
+          <div class="wmodal">
+            <div class="mh"><span>备注信息</span><span class="mx">✕</span></div>
+            <div class="mb">
+              <div class="wfld"><label><i>*</i>备注信息</label>
+                <div class="sel">重打流水后放行 <span class="car">▲</span></div>
+                <div class="ddwrap"><div class="hd2">下拉选项</div>
+                  <div class="it2 on">重打流水后放行</div>
+                  <div class="it2">其他</div>
+                </div>
+              </div>
+            </div>
+            <div class="mf" style="justify-content:flex-end">
+              <div class="btns"><button class="btn">取 消</button><button class="btn p">确 定</button></div>
+            </div>
+          </div>
+    </div>
+    <div class="overlay"><div class="cap3">选「其他」时展开手写</div>
+          <div class="wmodal">
+            <div class="mh"><span>备注信息</span><span class="mx">✕</span></div>
+            <div class="mb">
+              <div class="wfld"><label><i>*</i>备注信息</label>
+                <div class="sel">其他 <span class="car">▲</span></div>
+                <div class="ddwrap"><div class="hd2">下拉选项</div>
+                  <div class="it2">重打流水后放行</div>
+                  <div class="it2 on">其他</div>
+                </div>
+              </div>
+              <div class="wfld"><label><i>*</i>说明</label>
+                <div class="ta">选「其他」时请填写具体处理<span class="cnt">0 / 200</span></div>
+              </div>
+            </div>
+            <div class="mf" style="justify-content:flex-end">
+              <div class="btns"><button class="btn">取 消</button><button class="btn p">确 定</button></div>
+            </div>
+          </div>
+    </div>
+  </div></div></div><script>
+function show(m){
+  document.getElementById('pBefore').className = 'panel' + (m==='before' ? ' on' : '');
+  document.getElementById('pAfter').className  = 'panel' + (m==='after'  ? ' on' : '');
+  document.getElementById('tab1').className = (m==='before' ? 'on' : '');
+  document.getElementById('tab2').className = (m==='after'  ? 'on' : '');
+}
+</script></body></html>

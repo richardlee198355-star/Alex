@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>上笔存款金额 · 补充存款时间与方式 · Y系 / B系 改造前后原型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:#F0F2F5;color:#262626;font-size:10.50px;padding:14px;-webkit-font-smoothing:antialiased}
+  .pagehead{max-width:1215px;margin:0 auto 11px}
+  .pagehead h1{font-size:13.50px;color:#1F3864;font-weight:700}
+  .pagehead .sub{font-size:9.38px;color:#8C8C8C;margin-top:5px}
+  .bar{display:flex;gap:11px;max-width:1215px;margin:0 auto}
+  .switch{display:flex;flex:1}
+  .switch button{flex:1;padding:10px 0;font-size:10.12px;font-family:inherit;cursor:pointer;
+    background:#fff;border:1px solid #D9D9D9;color:#595959}
+  .switch button:first-child{border-radius:4px 0 0 4px}
+  .switch button:last-child{border-radius:0 4px 4px 0;border-left:0}
+  .switch button.on{background:#1668DC;border-color:#1668DC;color:#fff;font-weight:600}
+
+  /* ===== B 系深蓝顶栏 ===== */
+  .btop{max-width:1215px;margin:16px auto 0;background:#1B4A7E;color:#fff;padding:9px 16px;
+    font-size:9.75px;display:flex;align-items:center;gap:8px;border-radius:3px 3px 0 0}
+  .btop .sep{color:#7FA5CC}
+  .btabs{max-width:1215px;margin:0 auto;background:#fff;border-bottom:1px solid #E8E8E8;
+    display:flex;gap:0;padding:0 8px;overflow-x:auto}
+  .btabs span{padding:13px 16px;font-size:10.12px;color:#595959;white-space:nowrap;cursor:pointer;
+    border-bottom:2px solid transparent}
+  .btabs span.on{color:#1668DC;font-weight:600;border-bottom-color:#1668DC;
+    background:#F0F6FF}
+
+  /* ===== Y 系浅色表头 ===== */
+  .page{max-width:1215px;margin:16px auto 0;background:#fff;border:1px solid #E8E8E8;border-radius:4px}
+  .tabs{display:flex;gap:24px;padding:0 18px;border-bottom:1px solid #E8E8E8;overflow-x:auto}
+  .tabs span{padding:13px 2px;font-size:10.12px;color:#595959;border-bottom:2px solid transparent;
+    white-space:nowrap;cursor:pointer}
+  .tabs span.on{color:#1668DC;font-weight:600;border-bottom-color:#1668DC}
+
+  .qbar{padding:10px 14px;border-bottom:1px solid #E8E8E8;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+  .qbar label{font-size:9.38px;white-space:nowrap}
+  .qbar input,.qbar select{height:23px;border:1px solid #D9D9D9;border-radius:4px;padding:0 8px;font-size:9.38px;font-family:inherit}
+  .qbar input{width:145px}
+  .qbtn{height:23px;padding:0 16px;border-radius:4px;font-size:9.38px;border:1px solid #D9D9D9;background:#fff;cursor:pointer;font-family:inherit}
+  .qbtn.primary{background:#1668DC;border-color:#1668DC;color:#fff}
+
+  .scroll{overflow-x:auto}
+  table.list{border-collapse:collapse;font-size:9.38px;min-width:100%}
+  table.list th{background:#FAFAFA;font-weight:600;text-align:left;padding:8px 8px;border-bottom:1px solid #E8E8E8;white-space:nowrap}
+  table.list td{padding:8px 8px;border-bottom:1px solid #F0F0F0;vertical-align:middle;white-space:nowrap}
+  table.list td.dep{vertical-align:top;padding-top:13px;min-width:186px}
+  .masked{filter:blur(4px);color:#BFBFBF;user-select:none}
+  .sumrow td{background:#FAFAFA;font-weight:600;color:#FF4D4F}
+  .amount{font-weight:600;color:#262626}
+  .extra{margin-top:5px;font-size:8.62px;color:#8C8C8C;line-height:1.75}
+  .extra .lb{color:#BFBFBF;margin-right:2px}
+  .newbadge{display:inline-block;font-size:7.88px;color:#237804;background:#F6FFED;
+    border:1px solid #B7EB8F;border-radius:2px;padding:0 5px;margin-left:5px;vertical-align:1px}
+  .pgbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-size:9.38px;color:#595959}
+  .totalbar{max-width:1215px;margin:0 auto;background:#fff;border-top:1px solid #E8E8E8;
+    padding:12px 18px;font-size:9.75px;color:#262626;border-radius:0 0 4px 4px}
+  .totalbar b{color:#FF4D4F}
+  .cap{max-width:1215px;margin:14px auto 0;font-size:9.38px;color:#8C8C8C;line-height:1.8}
+  .cap b{color:#262626}
+  .note{max-width:1215px;margin:14px auto 0;background:#F3F6FB;border-left:3px solid #1F3864;
+    border-radius:3px;padding:11px 15px;font-size:9.38px;color:#3a3a3a;line-height:1.85}
+  .note b{color:#1F3864}
+  .hide{display:none}
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <h1>提款申请 ·「上笔存款金额」补充存款时间与存款方式 · 改造前后原型</h1>
+  <div class="sub">Y 系 5 张 + B 系 6 张，共 11 张统一改动 ｜ 两系取数来源不同：Y 系取「存款信息」，B 系取「历史充值」</div>
+</div>
+
+<div class="bar">
+  <div class="switch" id="sysSwitch">
+    <button data-s="Y" class="on">Y 系（5 张列表）</button>
+    <button data-s="B">B 系（6 张列表）</button>
+  </div>
+  <div class="switch" id="modeSwitch" style="max-width:300px">
+    <button data-m="before" class="on">① 改造前</button>
+    <button data-m="after">② 改造后</button>
+  </div>
+</div>
+
+<!-- ============ Y 系 ============ -->
+<div id="viewY">
+  <div class="page">
+    <div class="tabs" id="tabsY"></div>
+    <div class="qbar">
+      <label>订单号：</label><input placeholder="请输入订单号">
+      <label>真实姓名：</label><input placeholder="请输入真实姓名">
+      <label>提款站点：</label><select style="width:110px"><option>y1</option></select>
+      <button class="qbtn primary">筛选</button><button class="qbtn">重置</button>
+    </div>
+    <div class="scroll"><table class="list"><thead><tr id="theadY"></tr></thead><tbody id="tbodyY"></tbody></table></div>
+    <div class="pgbar"><span>共有 1 条数据 第 1/1 页</span>
+      <span>1 <span style="border:1px solid #D9D9D9;border-radius:3px;padding:3px 6px;margin-left:5px">5 条/页 ▼</span></span></div>
+  </div>
+</div>
+
+<!-- ============ B 系 ============ -->
+<div id="viewB" class="hide">
+  <div class="btop"><span>首页 Front Page</span><span class="sep">/</span><span>提款审核列表</span></div>
+  <div class="btabs" id="tabsB"></div>
+  <div class="page" style="margin-top:0;border-radius:0">
+    <div class="qbar">
+      <label>订单号 Order Number：</label><input placeholder="请输入订单号">
+      <label>会员账号 Username：</label><input placeholder="请输入账号">
+      <label>出款方式：</label><select style="width:130px"><option>请选择出款方式</option></select>
+      <label>提款金额：</label><input placeholder="最小值" style="width:80px"><span style="color:#8C8C8C">~</span><input placeholder="最大值" style="width:80px">
+      <label>申请时间：</label><input value="2026-11-11 00:00:00" style="width:155px">
+      <label>所属站点：</label><select style="width:120px"><option>请选择所属站点</option></select>
+      <button class="qbtn primary">搜索 Search</button><button class="qbtn">重置 Reset</button>
+      <button class="qbtn" style="background:#FF4D4F;border-color:#FF4D4F;color:#fff">转为人工审核</button>
+      <button class="qbtn" style="background:#FF4D4F;border-color:#FF4D4F;color:#fff">已关闭刷新</button>
+      <button class="qbtn" style="background:#FF4D4F;border-color:#FF4D4F;color:#fff">已关闭自动拒绝</button>
+    </div>
+    <div class="scroll"><table class="list"><thead><tr id="theadB"></tr></thead><tbody id="tbodyB"></tbody></table></div>
+  </div>
+  <div class="totalbar">总金额：<b>0</b></div>
+</div>
+
+<div class="note">
+  <b>改动范围</b>：Y 系 —— 待审核列表 / 流水审核列表 / 审核挂起列表 / 复审列表 / 历史记录列表；B 系 —— 待审核列表 / 审核列表 / 审核挂起 / 复审列表 / 提款列表 / 历史查询。共 11 张列表，展示格式完全一致。<br><b>取数口径（两系不同）</b><br>· <b>Y 系</b>：会员列表 → 基本信息 → <b>存款信息</b> —— 存款时间取「<b>完成时间</b>」（非订单时间），存款方式取「<b>发起方式</b>」（非支付方式）<br>· <b>B 系</b>：用户列表 → 用户查看 → <b>历史充值</b> —— 存款时间取「<b>充值时间</b>」，存款方式取「<b>充值类型</b>」<br>均按订单号匹配会员后取最近一笔存款（与该行「上笔存款金额」同一笔）。
+</div>
+
+<div class="cap" id="capText"></div>
+
+<script>
+const TABS = {
+  Y: {
+    '待审核列表':   ['订单号','提款站点','会员账号','会员等级','上级代理','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','领取人','风险分数','会员标签','系统审核结果','操作'],
+    '流水审核列表': ['订单号','提款站点','会员账号','会员等级','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','当前流水差额','当前计算流水次数','操作'],
+    '审核挂起列表': ['订单号','提款站点','会员账号','会员等级','上级代理','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','系统审核结果','挂起原因','操作'],
+    '复审列表':     ['订单号','会员账号','会员等级','代理编号','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','系统审核结果','风控审核人','操作'],
+    '历史记录列表': ['订单号','提款站点','会员账号','会员等级','上级代理','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','风控审核人','风控审核时间','出款状态','操作']
+  },
+  /* B 系：按截图真实列表与列名 */
+  B: {
+    '待审核订单': ['订单号','会员账号','所属站点','会员等级','提款金额','用户标签','申请时间','领取人','收款信息','上笔存款金额','风险分数','系统审核结果','挂起原因','操作'],
+    '审核列表':   ['订单号','会员账号','所属站点','会员等级','提款金额','用户标签','申请时间','领取人','收款信息','上笔存款金额','风险分数','系统审核结果','挂起原因','操作'],
+    '审核挂起':   ['订单号','会员账号','所属站点','会员等级','提款金额','用户标签','申请时间','领取人','收款信息','上笔存款金额','风险分数','系统审核结果','挂起原因','操作'],
+    '复审列表':   ['订单号','会员账号','所属站点','信用等级','会员等级','用户标签','出款方式','提款金额','汇率','USDT金额','申请时间','收款信息','上笔存款金额','风险分数','系统审核结果','挂起原因','操作'],
+    '提款列表':   ['订单号','会员账号','所属站点','会员等级','提款金额','用户标签','申请时间','领取人','收款信息','上笔存款金额','风险分数','系统审核结果','挂起原因','操作'],
+    '历史查询':   ['订单号','会员账号','所属站点','信用等级','会员等级','用户标签','出款方式','提款金额','汇率','USDT金额','申请时间','收款信息','上笔存款金额','风险分数','系统审核结果','挂起原因','操作']
+  }
+};
+
+const DEP = { amount:'700.00', time:'2026-11-08 20:28:00', way:'EBpay' };
+let sys = 'Y', mode = 'after', tabY = '待审核列表', tabB = '审核列表';
+
+function depCell(){
+  if(mode === 'before') return '<td class="dep"><span class="amount">' + DEP.amount + '</span></td>';
+  return '<td class="dep">' +
+      '<span class="amount">' + DEP.amount + '</span>' +
+      '<div class="extra"><span class="lb">存款时间：</span>' + DEP.time + '</div>' +
+      '<div class="extra"><span class="lb">存款方式：</span>' + DEP.way + '</div>' +
+    '</td>';
+}
+
+/* B 系取值：按截图 */
+function valB(col){
+  switch(col){
+    case '订单号': return 'SFTJ202611111444555E3TM';
+    case '会员账号': return '<span style="color:#1668DC">robin2026</span>';
+    case '所属站点': return '03';
+    case '会员等级': return 'VIP0';
+    case '信用等级': return '普通';
+    case '提款金额': return '<span style="color:#FF4D4F">700</span>';
+    case '用户标签': return '号码一致 KYC白名单';
+    case '申请时间': return '2026-11-11 14:45:55';
+    case '领取人': return 'robinhan';
+    case '收款信息': return '<span style="color:#8C8C8C">中国银行/罗宾/5639345637889988/北京市,北京,东城区</span>';
+    case '风险分数': return '<span style="color:#FF4D4F;font-weight:600">200</span>';
+    case '系统审核结果': return '<div style="color:#1668DC;font-size:9.00px;line-height:1.7;white-space:normal">【新手】前N次提款<br>【盈利】账号总余额高<br>【红利】高盈利占比</div>';
+    case '挂起原因': return '多账号';
+    case '出款方式': case '汇率': case 'USDT金额': return '—';
+    case '操作': return '<span style="display:flex;gap:6px"><span style="background:#FF4D4F;color:#fff;border-radius:3px;padding:3px 10px;font-size:9.00px">请检查</span><span style="background:#1668DC;color:#fff;border-radius:3px;padding:3px 10px;font-size:9.00px">挂起</span></span>';
+    default: return '—';
+  }
+}
+/* Y 系取值 */
+function valY(col){
+  switch(col){
+    case '订单号': return '<span style="color:#1668DC">JSTA202611081513572717</span>';
+    case '提款站点': return 'Y1';
+    case '会员账号': case '代理编号': return '<span style="color:#1668DC">lisamong2</span>';
+    case '会员等级': return 'VIP3';
+    case '上级代理': return 'edmunds687';
+    case '提款金额': return '<span style="color:#FF4D4F">1,000.00</span>';
+    case '申请时间': case '风控审核时间': return '2026-11-08 15:50:00';
+    case '真实姓名': return '<span class="masked">李某某</span>';
+    case '收款信息': return '<span class="masked">中国银行 66450…</span>';
+    case '当前流水差额': return '0.00';
+    case '当前计算流水次数': return '1';
+    case '领取人': case '风控审核人': return 'robinhan';
+    case '风险分数': return '<span style="color:#FF4D4F">●</span>';
+    case '会员标签': return '<div style="color:#1668DC;font-size:9.00px;line-height:1.7;white-space:normal">[行为] 睡眠账号<br>[行为] 批量打水</div>';
+    case '系统审核结果': return '—';
+    case '挂起原因': return '[账户] 命中高危险标签审核挂起';
+    case '出款状态': return '待处理';
+    case '操作': return '<a style="color:#1668DC;margin-right:9px;cursor:pointer">通过</a><a style="color:#1668DC;margin-right:9px;cursor:pointer">拒绝</a><a style="color:#1668DC;cursor:pointer">挂起</a>';
+    default: return '—';
+  }
+}
+
+function renderTabs(){
+  document.getElementById('tabsY').innerHTML = Object.keys(TABS.Y).map(t =>
+    '<span data-t="' + t + '" class="' + (t === tabY ? 'on' : '') + '">' + t + '</span>').join('');
+  document.getElementById('tabsB').innerHTML = Object.keys(TABS.B).map(t =>
+    '<span data-t="' + t + '" class="' + (t === tabB ? 'on' : '') + '">' + t + '</span>').join('');
+}
+function render(){
+  const cy = TABS.Y[tabY];
+  document.getElementById('theadY').innerHTML = cy.map(c => '<th>' + c + (/提款金额|上笔存款金额/.test(c) ? ' ⇅' : '') + '</th>').join('');
+  document.getElementById('tbodyY').innerHTML =
+    '<tr>' + cy.map(c => (c === '上笔存款金额') ? depCell() : '<td>' + valY(c) + '</td>').join('') + '</tr>' +
+    '<tr class="sumrow"><td colspan="5">合计</td><td colspan="' + (cy.length - 5) + '">1,000.00</td></tr>';
+
+  const cb = TABS.B[tabB];
+  document.getElementById('theadB').innerHTML = cb.map(c => '<th>' + c + (/提款金额|上笔存款金额/.test(c) ? ' ⇅' : '') + '</th>').join('');
+  document.getElementById('tbodyB').innerHTML =
+    '<tr>' + cb.map(c => (c === '上笔存款金额') ? depCell() : '<td>' + valB(c) + '</td>').join('') + '</tr>' +
+    '<tr class="sumrow"><td colspan="5">合计</td><td colspan="' + (cb.length - 5) + '">700.00</td></tr>';
+
+  document.getElementById('capText').innerHTML = (mode === 'before')
+    ? '<b>改造前</b>：「上笔存款金额」只有一个金额数字（Y 系示例 1,000.00 / B 系示例 700.00），看不到这笔存款的时间与充值渠道。'
+    : '<b>改造后</b>：金额下方追加两行 —— <b>存款时间</b> + <b>存款方式</b>。Y 系取自「存款信息」的<b>完成时间 / 发起方式</b>；B 系取自「历史充值」的<b>充值时间 / 充值类型</b>。两系共 11 张列表展示格式一致；金额本身及该列的排序、合计、导出行为不变。';
+}
+
+document.getElementById('tabsY').addEventListener('click', e => {
+  const s = e.target.closest('span[data-t]'); if(!s) return; tabY = s.dataset.t; renderTabs(); render(); });
+document.getElementById('tabsB').addEventListener('click', e => {
+  const s = e.target.closest('span[data-t]'); if(!s) return; tabB = s.dataset.t; renderTabs(); render(); });
+document.getElementById('sysSwitch').addEventListener('click', e => {
+  const b = e.target.closest('button[data-s]'); if(!b) return;
+  sys = b.dataset.s;
+  [...document.querySelectorAll('#sysSwitch button')].forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('viewY').className = (sys === 'Y') ? '' : 'hide';
+  document.getElementById('viewB').className = (sys === 'B') ? '' : 'hide';
+  render();
+});
+document.getElementById('modeSwitch').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if(!b) return;
+  mode = b.dataset.m;
+  [...document.querySelectorAll('#modeSwitch button')].forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+
+renderTabs(); render();
+</script>
+</body>
+</html>

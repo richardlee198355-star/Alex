@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>Y系 · 新增「是否扣款」改造前后</title><style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:#F5F7FA;color:#262626;font-size:12px;padding:20px}
+  .wrap{max-width:1400px;margin:0 auto}
+  .cap{font-size:16px;font-weight:700;color:#1F3864;margin-bottom:16px}
+  .mtitle{font-size:13px;font-weight:700;color:#262626;margin:22px 0 10px;padding-left:9px;border-left:4px solid #1668DC}
+  .scroll{overflow-x:auto;background:#fff;border:1px solid #E8ECF1;border-radius:6px}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th{background:#2C5C97;color:#fff;font-weight:700;padding:11px 12px;border:1px solid #4A76A8;
+    text-align:center;white-space:nowrap}
+  td{padding:11px 12px;border:1px solid #E8ECF1;text-align:center;white-space:nowrap;vertical-align:top}
+  .newcol{position:relative}
+  .newcol .tagnew{position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:#FF4D4F;color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:3px;white-space:nowrap}
+  .mark{outline:2px dashed #FF4D4F;outline-offset:-3px}
+  .fbar{background:#fff;border:1px solid #E8ECF1;border-radius:6px;padding:15px 17px;margin-bottom:14px}
+  .frow{display:flex;flex-wrap:wrap;gap:13px 19px;justify-content:flex-start}
+  .qf{flex:0 0 calc((100% - 57px) / 4);max-width:calc((100% - 57px) / 4);min-width:0}
+  .qf label{display:block;font-size:11.5px;color:#8C8C8C;margin-bottom:5px}
+  .inp{height:33px;border:1px solid #D9D9D9;border-radius:4px;padding:0 10px;font-size:12.5px;
+    display:flex;align-items:center;background:#fff}
+  .inp.ph{color:#BFBFBF}
+  .inp.sel{justify-content:space-between}
+  .inp.sel .car{color:#8C8C8C;font-size:9px}
+  .fbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:13px}
+  .btn{height:33px;padding:0 19px;border-radius:4px;font-size:13px;border:1px solid #D9D9D9;background:#fff;font-family:inherit;white-space:nowrap}
+  .btn.p{background:#1668DC;border-color:#1668DC;color:#fff;font-weight:700}
+</style></head><body><div class="wrap"><div class="cap">Y系 · 历史记录列表新增「是否扣款」</div><div class="mtitle">改造前 · 历史记录列表</div>
+      <div class="fbar">
+        <div class="frow">
+          <div class="qf"><label>订单号</label><div class="inp ph">请输入订单号</div></div>
+          <div class="qf"><label>会员账号</label><div class="inp">robin2026</div></div>
+          <div class="qf"><label>状态</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>出款方式</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>申请时间</label><div class="inp ph">开始时间 → 结束时间</div></div>
+          <div class="qf"><label>所属站点</label><div class="inp ph">请选择所属站点</div></div>
+          <div class="qf"><label>命中策略</label><div class="inp ph">包含命中 / 无</div></div>
+        </div>
+        <div class="fbtns"><button class="btn p">搜索</button><button class="btn">重置</button>
+          <button class="btn">导出 excel</button></div>
+      </div><div class="scroll"><table><thead><tr><th>订单号</th><th>提款站点</th><th>会员账号</th><th>会员等级</th><th>提款金额</th><th>申请时间</th><th>系统审核结果</th><th>风控审核人</th><th>审核角色</th><th>复审结果</th><th>出款状态</th><th>拒绝原因</th></tr></thead><tbody><tr><td>JQTA202611241813019559</td><td>robin2026</td><td>VIP0</td><td>800.00</td><td>2026-11-24 18:13:30</td><td style="font-size:11px;line-height:1.65;text-align:left">[行为]代理线刷子<br>[内控]短时提款次数过多</td><td>robinhan</td><td>风控小组-新-2</td><td>—</td><td>审核通过</td></tr><tr><td>TKTQ202611221747285539</td><td>ssp006aa</td><td>VIP1</td><td>111.00</td><td>2026-11-22 17:47:28</td><td>—</td><td>—</td><td>—</td><td>—</td><td>提款成功</td></tr></tbody></table></div><div class="mtitle">改造后 · 历史记录列表</div>
+      <div class="fbar">
+        <div class="frow">
+          <div class="qf"><label>订单号</label><div class="inp ph">请输入订单号</div></div>
+          <div class="qf"><label>会员账号</label><div class="inp">robin2026</div></div>
+          <div class="qf"><label>状态</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>出款方式</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>申请时间</label><div class="inp ph">开始时间 → 结束时间</div></div><div class="qf"><label>是否扣款</label><div class="inp sel">全部<span class="car">▼</span></div></div>
+          <div class="qf"><label>所属站点</label><div class="inp ph">请选择所属站点</div></div>
+          <div class="qf"><label>命中策略</label><div class="inp ph">包含命中 / 无</div></div>
+        </div>
+        <div class="fbtns"><button class="btn p">搜索</button><button class="btn">重置</button>
+          <button class="btn">导出 excel</button></div>
+      </div><div class="scroll"><table><thead><tr><th>订单号</th><th>提款站点</th><th>会员账号</th><th>会员等级</th><th>提款金额</th><th>申请时间</th><th>系统审核结果</th><th>风控审核人</th><th>审核角色</th><th>复审结果</th><th>是否扣款</th><th>出款状态</th><th>拒绝原因</th></tr></thead><tbody><tr><td>JQTA202611241813019559</td><td>robin2026</td><td>VIP0</td><td>800.00</td><td>2026-11-24 18:13:30</td><td style="font-size:11px;line-height:1.65;text-align:left">[行为]代理线刷子<br>[内控]短时提款次数过多</td><td>robinhan</td><td>风控小组-新-2</td><td>—</td><td>否</td><td>拒绝</td></tr><tr><td>TKTQ202611221747285539</td><td>ssp006aa</td><td>VIP1</td><td>111.00</td><td>2026-11-22 17:47:28</td><td>—</td><td>—</td><td>—</td><td>—</td><td>是</td><td>提款成功</td></tr></tbody></table></div></div></body></html>

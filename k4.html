@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>提款审核列表 · 新增「是否通过 KYC 认证」列 · 改造前后原型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:#F0F2F5;color:#262626;font-size:10.50px;padding:14px;-webkit-font-smoothing:antialiased}
+  .pagehead{max-width:1215px;margin:0 auto 11px}
+  .pagehead h1{font-size:13.50px;color:#1F3864;font-weight:700}
+  .pagehead .sub{font-size:9.38px;color:#8C8C8C;margin-top:5px}
+  .bar{display:flex;gap:11px;max-width:1215px;margin:0 auto}
+  .switch{display:flex;flex:1}
+  .switch button{flex:1;padding:10px 0;font-size:10.12px;font-family:inherit;cursor:pointer;
+    background:#fff;border:1px solid #D9D9D9;color:#595959}
+  .switch button:first-child{border-radius:4px 0 0 4px}
+  .switch button:last-child{border-radius:0 4px 4px 0;border-left:0}
+  .switch button.on{background:#1668DC;border-color:#1668DC;color:#fff;font-weight:600}
+
+  /* ===== B 系深蓝顶栏 ===== */
+  .btop{max-width:1215px;margin:16px auto 0;background:#1B4A7E;color:#fff;padding:9px 16px;
+    font-size:9.75px;display:flex;align-items:center;gap:8px;border-radius:3px 3px 0 0}
+  .btop .sep{color:#7FA5CC}
+  .btabs{max-width:1215px;margin:0 auto;background:#fff;border-bottom:1px solid #E8E8E8;
+    display:flex;gap:0;padding:0 8px;overflow-x:auto}
+  .btabs span{padding:13px 16px;font-size:10.12px;color:#595959;white-space:nowrap;cursor:pointer;
+    border-bottom:2px solid transparent}
+  .btabs span.on{color:#1668DC;font-weight:600;border-bottom-color:#1668DC;
+    background:#F0F6FF}
+
+  /* ===== Y 系浅色表头 ===== */
+  .page{max-width:1215px;margin:16px auto 0;background:#fff;border:1px solid #E8E8E8;border-radius:4px}
+  .tabs{display:flex;gap:24px;padding:0 18px;border-bottom:1px solid #E8E8E8;overflow-x:auto}
+  .tabs span{padding:13px 2px;font-size:10.12px;color:#595959;border-bottom:2px solid transparent;
+    white-space:nowrap;cursor:pointer}
+  .tabs span.on{color:#1668DC;font-weight:600;border-bottom-color:#1668DC}
+
+  .qbar{padding:10px 14px;border-bottom:1px solid #E8E8E8;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+  .qbar label{font-size:9.38px;white-space:nowrap}
+  .qbar input,.qbar select{height:23px;border:1px solid #D9D9D9;border-radius:4px;padding:0 8px;font-size:9.38px;font-family:inherit}
+  .qbar input{width:145px}
+  .qbtn{height:23px;padding:0 16px;border-radius:4px;font-size:9.38px;border:1px solid #D9D9D9;background:#fff;cursor:pointer;font-family:inherit}
+  .qbtn.primary{background:#1668DC;border-color:#1668DC;color:#fff}
+
+  .scroll{overflow-x:auto}
+  table.list{border-collapse:collapse;font-size:9.38px;min-width:100%}
+  table.list th{background:#FAFAFA;font-weight:600;text-align:left;padding:8px 8px;border-bottom:1px solid #E8E8E8;white-space:nowrap}
+  table.list td{padding:8px 8px;border-bottom:1px solid #F0F0F0;vertical-align:middle;white-space:nowrap}
+  table.list td.dep{vertical-align:top;padding-top:13px;min-width:186px}
+  .masked{filter:blur(4px);color:#BFBFBF;user-select:none}
+  .sumrow td{background:#FAFAFA;font-weight:600;color:#FF4D4F}
+  .amount{font-weight:600;color:#262626}
+  .extra{margin-top:5px;font-size:8.62px;color:#8C8C8C;line-height:1.75}
+  .extra .lb{color:#BFBFBF;margin-right:2px}
+  .newbadge{display:inline-block;font-size:7.88px;color:#237804;background:#F6FFED;
+    border:1px solid #B7EB8F;border-radius:2px;padding:0 5px;margin-left:5px;vertical-align:1px}
+  .pgbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-size:9.38px;color:#595959}
+  .totalbar{max-width:1215px;margin:0 auto;background:#fff;border-top:1px solid #E8E8E8;
+    padding:12px 18px;font-size:9.75px;color:#262626;border-radius:0 0 4px 4px}
+  .totalbar b{color:#FF4D4F}
+  .cap{max-width:1215px;margin:14px auto 0;font-size:9.38px;color:#8C8C8C;line-height:1.8}
+  .cap b{color:#262626}
+  .note{max-width:1215px;margin:14px auto 0;background:#F3F6FB;border-left:3px solid #1F3864;
+    border-radius:3px;padding:11px 15px;font-size:9.38px;color:#3a3a3a;line-height:1.85}
+  .note b{color:#1F3864}
+  .hide{display:none}
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <h1>提款审核列表 · 新增「是否通过 KYC 认证」列 · 改造前后原型</h1>
+  <div class="sub">5 张列表统一新增该列 ｜ 二态展示：是 / 否</div>
+</div>
+
+<div class="bar">
+  <div class="switch" id="modeSwitch">
+    <button data-m="before" class="on">① 改造前（无该列）</button>
+    <button data-m="after">② 改造后（新增该列）</button>
+  </div>
+</div>
+
+<div class="page">
+  <div class="tabs" id="tabs"></div>
+  <div class="qbar">
+    <label>订单号：</label><input placeholder="请输入订单号">
+    <label>会员账号：</label><input placeholder="请输入会员账号">
+    <label>申请时间：</label><input value="2026-11-18 00:00:00" style="width:150px">
+    <label>领取人：</label><input placeholder="请输入领取人">
+    <button class="qbtn primary">筛选</button>
+    <button class="qbtn">重置</button>
+    <button class="qbtn">↓ 导出</button>
+  </div>
+  <div class="scroll">
+    <table class="list" id="tbl">
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="pgbar">
+    <span>共有 3 条数据 第 1/1 页</span>
+    <span>1 <span style="border:1px solid #D9D9D9;border-radius:3px;padding:3px 6px;margin-left:5px">10 条/页 ▼</span></span>
+  </div>
+</div>
+
+<div class="note">
+  <b>改动范围</b>：待审核列表、流水审核列表、审核挂起列表、历史记录列表、复审列表 —— 5 张列表统一在「会员等级」之后新增「是否通过 KYC 认证」列。<br>
+  <b>取值</b>：二态展示 —— 已通过显示「<span style="color:#16A34A;font-weight:600">是</span>」，未通过显示「<span style="color:#DC2626;font-weight:600">否</span>」，取不到值显示「—」。仅新增展示列，不改动其他列、筛选与审核逻辑。
+</div>
+
+<script>
+/* ===== 五张列表的列定义（改造前 / 改造后） ===== */
+const COLS_BEFORE = {
+  '待审核列表':   ['订单号','提款站点','会员账号','会员等级','上级代理','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','风险分数','会员标签','系统审核结果','操作'],
+  '流水审核列表': ['订单号','提款站点','会员账号','会员等级','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','当前流水差额','当前计算流水次数','操作'],
+  '审核挂起列表': ['订单号','提款站点','会员账号','会员等级','上级代理','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','系统审核结果','挂起原因','操作'],
+  '历史记录列表': ['订单号','提款站点','会员账号','会员等级','上级代理','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','风险分数','会员标签','系统审核结果','风控审核人','审核角色','领取人','领取时间','出款状态','拒绝原因','操作'],
+  '复审列表':     ['订单号','会员账号','会员等级','代理编号','提款金额','申请时间','真实姓名','收款信息','上笔存款金额','系统审核结果','风控审核人','复审人','复审结果','操作']
+};
+const NEWCOL = '是否通过 KYC 认证';
+
+/* 改造后：在「会员等级」之后插入新列 */
+const COLS_AFTER = {};
+Object.keys(COLS_BEFORE).forEach(k => {
+  const a = COLS_BEFORE[k].slice();
+  const idx = a.indexOf('会员等级');
+  a.splice(idx + 1, 0, NEWCOL);
+  COLS_AFTER[k] = a;
+});
+
+/* 三条示意数据（KYC 状态各不同，便于对照） */
+const ROWS = [
+  { kyc:'是', no:'JSTA202611181523364471', site:'Y1', acct:'robin2026',  lv:'VIP0', agent:'ggxzh10000', amt:'1,000.00', t:'2026-11-18 15:23:36', name:'李某某', bank:'中国银行 66450…', dep:'700.00', risk:'200', tag:'号码一致 KYC白名单', chk:'多账号', op:'请检查 / 挂起' },
+  { kyc:'否', no:'JSTA202611181611276905', site:'Y1', acct:'lisamong2',  lv:'VIP3', agent:'edmunds687',  amt:'5,800.00', t:'2026-11-18 16:11:27', name:'王某某', bank:'工商银行 88213…', dep:'2,300.00', risk:'560', tag:'大额提款', chk:'未认证大额', op:'请检查 / 挂起' },
+  { kyc:'—', no:'JSTA202611181702190318', site:'A2', acct:'chenwei88',  lv:'VIP1', agent:'li_agent',    amt:'320.00',   t:'2026-11-18 17:02:19', name:'张某某', bank:'建设银行 30117…', dep:'100.00', risk:'80',  tag:'—', chk:'—', op:'请检查 / 挂起' }
+];
+
+let mode = 'before', tab = '待审核列表';
+
+const COLS = () => (mode === 'before' ? COLS_BEFORE : COLS_AFTER);
+
+function kycCell(v){
+  const color = v === '是' ? '#16A34A' : (v === '否' ? '#DC2626' : '#BFBFBF');
+  return '<td style="color:' + color + ';font-weight:600">' + v + '</td>';
+}
+function cellOf(col, r){
+  switch(col){
+    case '订单号': return '<td style="color:#1668DC">' + r.no + '</td>';
+    case '提款站点': return '<td>' + r.site + '</td>';
+    case '会员账号': case '代理编号': return '<td style="color:#1668DC">' + r.acct + '</td>';
+    case '会员等级': return '<td>' + r.lv + '</td>';
+    case NEWCOL: return kycCell(r.kyc);
+    case '上级代理': return '<td>' + r.agent + '</td>';
+    case '提款金额': return '<td style="color:#FF4D4F">' + r.amt + '</td>';
+    case '申请时间': case '领取时间': return '<td>' + r.t + '</td>';
+    case '真实姓名': return '<td>' + r.name + '</td>';
+    case '收款信息': return '<td style="color:#8C8C8C">' + r.bank + '</td>';
+    case '上笔存款金额': return '<td>' + r.dep + '</td>';
+    case '风险分数': return '<td style="color:#FF4D4F;font-weight:600">' + r.risk + '</td>';
+    case '会员标签': return '<td style="white-space:normal;color:#1668DC;font-size:11px">' + r.tag + '</td>';
+    case '系统审核结果': return '<td>—</td>';
+    case '挂起原因': case '拒绝原因': return '<td>' + r.chk + '</td>';
+    case '风控审核人': case '领取人': return '<td>robinhan</td>';
+    case '审核角色': case '复审人': return '<td>风控审核人</td>';
+    case '出款状态': case '复审结果': return '<td>待处理</td>';
+    case '当前流水差额': return '<td>0.00</td>';
+    case '当前计算流水次数': return '<td>1</td>';
+    case '操作': return '<td><a style="color:#1668DC">通过</a> <a style="color:#1668DC">拒绝</a> <a style="color:#1668DC">挂起</a></td>';
+    default: return '<td>—</td>';
+  }
+}
+
+function renderTabs(){
+  const list = Object.keys(COLS()[0] ? COLS_BEFORE : COLS_BEFORE);
+  const keys = Object.keys(COLS_BEFORE);
+  if(keys.indexOf(tab) < 0) tab = keys[0];
+  document.getElementById('tabs').innerHTML = keys.map(t =>
+    '<span data-t="' + t + '" class="' + (t === tab ? 'on' : '') + '">' + t + '</span>').join('');
+}
+function render(){
+  const cols = COLS()[tab];
+  document.getElementById('thead').innerHTML =
+    cols.map(c => '<th' + (c === NEWCOL ? ' style="color:#16A34A"' : '') + '>' + c + '</th>').join('');
+  document.getElementById('tbody').innerHTML = ROWS.map(r =>
+    '<tr>' + cols.map(c => cellOf(c, r)).join('') + '</tr>').join('');
+}
+document.getElementById('tabs').addEventListener('click', e => {
+  const s = e.target.closest('span[data-t]'); if(!s) return;
+  tab = s.dataset.t; renderTabs(); render();
+});
+document.getElementById('modeSwitch').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if(!b) return;
+  mode = b.dataset.m;
+  [...document.querySelectorAll('#modeSwitch button')].forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+renderTabs(); render();
+</script>
+</body>
+</html>
